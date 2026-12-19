@@ -1,4 +1,5 @@
-//! Integration with the File app (io.elementary.files):
+//! Integration with the file manager (File on elementary OS, Nemo on Linux
+//! Mint):
 //!
 //! * `sidebar.ini` tells File's "Drive" sidebar section which folders to show
 //!   as a tree and whether a sync is running (File watches the file).
@@ -158,7 +159,8 @@ pub fn write_sidebar(config: &Config, state: SidebarState) {
         },
     );
     kf.set_boolean("Drive", "Connected", config.account.is_some());
-    let dir = config::config_dir();
+    // File and Nemo read it from the real ~/.config, also with the Flatpak.
+    let dir = crate::desktop::host_config_dir().join("elementary-drive");
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("sidebar.ini");
     let new = kf.to_data().to_string();
@@ -183,30 +185,4 @@ pub fn files_settings() -> Option<gio::Settings> {
     } else {
         None
     }
-}
-
-/// Start the app when the person logs in.
-pub fn set_autostart(enabled: bool) {
-    let dir = glib::user_config_dir().join("autostart");
-    let path = dir.join(format!("{}.desktop", config::APP_ID));
-    if enabled {
-        let _ = std::fs::create_dir_all(&dir);
-        let _ = std::fs::write(
-            &path,
-            format!(
-                "[Desktop Entry]\nType=Application\nName={}\nExec=elementary-drive --background\nIcon={}\nX-GNOME-Autostart-enabled=true\nNoDisplay=true\n",
-                config::APP_NAME,
-                config::APP_ID
-            ),
-        );
-    } else {
-        let _ = std::fs::remove_file(path);
-    }
-}
-
-pub fn autostart_enabled() -> bool {
-    glib::user_config_dir()
-        .join("autostart")
-        .join(format!("{}.desktop", config::APP_ID))
-        .exists()
 }

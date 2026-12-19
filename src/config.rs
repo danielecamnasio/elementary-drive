@@ -79,6 +79,10 @@ pub struct Config {
     pub interval_minutes: u32,
     #[serde(default)]
     pub paused: bool,
+    /// Put the synced folders in the file manager's bookmarks; None = the
+    /// default of the desktop (yes, except on elementary OS).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bookmark: Option<bool>,
 }
 
 fn default_interval() -> u32 {
@@ -92,6 +96,7 @@ impl Default for Config {
             folders: vec![],
             interval_minutes: default_interval(),
             paused: false,
+            bookmark: None,
         }
     }
 }
@@ -109,6 +114,11 @@ pub fn state_path(folder_id: &str) -> PathBuf {
 }
 
 impl Config {
+    pub fn show_bookmark(&self) -> bool {
+        self.bookmark
+            .unwrap_or_else(|| crate::desktop::FileManager::detect().bookmark_by_default())
+    }
+
     pub fn load() -> Self {
         let path = config_dir().join("config.json");
         std::fs::read_to_string(path)

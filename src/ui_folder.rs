@@ -693,13 +693,13 @@ pub fn detail_page(app: &Rc<App>, folder: &Folder) -> gtk::Box {
     name_row.set_margin_end(12);
     name_row.set_margin_top(6);
     name_row.set_margin_bottom(6);
-    let nl = label("Nome in File", &[]);
+    let nl = label("Nome nel file manager", &[]);
     nl.set_hexpand(true);
     let name_entry = gtk::Entry::builder()
         .text(&folder.name)
         .width_chars(14)
         .build();
-    name_entry.update_property(&[gtk::accessible::Property::Label("Nome in File")]);
+    name_entry.update_property(&[gtk::accessible::Property::Label("Nome nel file manager")]);
     name_row.append(&nl);
     name_row.append(&name_entry);
     opts.append(&name_row);
@@ -774,7 +774,7 @@ pub fn detail_page(app: &Rc<App>, folder: &Folder) -> gtk::Box {
     // Bottom actions.
     let bottom = hbox(8);
     bottom.set_margin_top(14);
-    let open = button("Apri in File");
+    let open = button(&crate::desktop::FileManager::detect().open_label());
     let lp = folder.local.clone();
     open.connect_clicked(move |_| open_path(&lp));
     let sync_btn = button("Sincronizza ora");

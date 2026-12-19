@@ -25,6 +25,9 @@ done
 for svg in data/emblems/*.svg; do
     install -Dm644 "$svg" "$STAGE/usr/share/icons/hicolor/scalable/emblems/$(basename "$svg")"
 done
+# Nemo extension (Linux Mint): used when nemo-python is installed.
+install -Dm644 nemo-integration/elementary-drive.py \
+    "$STAGE/usr/share/nemo-python/extensions/elementary-drive.py"
 install -Dm644 LICENSE "$STAGE/usr/share/doc/elementary-drive/copyright"
 
 # Runtime libraries, computed from the binary.
@@ -46,14 +49,17 @@ Architecture: $ARCH
 Maintainer: Elementary Drive <noreply@github.com>
 Installed-Size: $SIZE
 Depends: $DEPENDS, gnome-keyring | org.freedesktop.secrets
+Suggests: nemo-python
 Section: net
 Priority: optional
 Homepage: https://github.com/danielecamnasio/elementary-drive
 Description: Light Nextcloud client for elementary OS
  Elementary Drive keeps your folders in sync with Nextcloud in both
- directions. It follows the elementary OS look and integrates with File:
- with the optional "File with the Drive section" package the synced folders
- appear as a tree in File's sidebar, with emblems and a context menu.
+ directions. It follows the elementary OS look and integrates with the file
+ manager: on elementary OS, with the optional "File with the Drive section"
+ package, the synced folders appear as a tree in File's sidebar; on Linux
+ Mint, with nemo-python, Nemo shows sync emblems and an Elementary Drive
+ context menu. The synced folders are also added to the bookmarks.
 CONTROL
 
 mkdir -p "$OUT"

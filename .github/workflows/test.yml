@@ -46,3 +46,20 @@ jobs:
           patch -d /tmp/files -p1 < files-integration/files-sidebar-drive.patch
           meson setup /tmp/files-build /tmp/files -Dwith-zeitgeist=disabled
           meson compile -C /tmp/files-build
+
+  flatpak:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-48
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that cargo-sources.json matches Cargo.lock
+        run: |
+          python3 flatpak/gen-cargo-sources.py Cargo.lock > /tmp/cargo-sources.json
+          diff -u flatpak/cargo-sources.json /tmp/cargo-sources.json
+      - uses: flathub-infra/flatpak-github-actions/flatpak-builder@master
+        with:
+          bundle: elementary-drive.flatpak
+          manifest-path: flatpak/io.github.danielecamnasio.ElementaryDrive.yml
+          cache-key: flatpak-builder-${{ github.sha }}

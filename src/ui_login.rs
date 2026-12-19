@@ -55,7 +55,13 @@ impl LoginView {
         title.set_halign(gtk::Align::Center);
         title.set_justify(gtk::Justification::Center);
         form.append(&title);
-        let sub = dim("Tieni le tue cartelle sincronizzate con Nextcloud, direttamente da File.");
+        let sub = dim(&format!(
+            "Tieni le tue cartelle sincronizzate con Nextcloud, direttamente da {}.",
+            match crate::desktop::FileManager::detect() {
+                crate::desktop::FileManager::Other => "il tuo file manager",
+                fm => fm.name(),
+            }
+        ));
         sub.set_justify(gtk::Justification::Center);
         sub.set_halign(gtk::Align::Center);
         form.append(&sub);
@@ -336,7 +342,7 @@ pub fn connect(app: &Rc<App>) {
 }
 
 fn finish_setup(app: &Rc<App>) {
-    crate::integration::set_autostart(app.ui_login().autostart.is_active());
+    crate::desktop::set_autostart(app.ui_login().autostart.is_active());
     app.show_main();
 }
 

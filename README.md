@@ -2,10 +2,11 @@
 
 # Elementary Drive
 
-Un client Nextcloud leggero per **elementary OS 8** e le altre distribuzioni
-basate su Ubuntu 24.04 / Debian. Tiene sincronizzate le tue cartelle con
+Un client Nextcloud leggero per **elementary OS 8**, **Linux Mint 22** e le
+altre distribuzioni basate su Ubuntu 24.04 / Debian. Tiene sincronizzate le tue cartelle con
 Nextcloud in entrambe le direzioni, con la grafica di elementary OS
-(GTK 4 + Granite), e si integra con **File**.
+(GTK 4 + Granite), e si integra con **File** (elementary OS) e **Nemo**
+(Linux Mint).
 
 - Solo Nextcloud: client WebDAV nativo, niente rclone, niente librerie pesanti.
 - Accesso con il browser (Login Flow v2) o con una password per le app; la
@@ -15,7 +16,21 @@ Nextcloud in entrambe le direzioni, con la grafica di elementary OS
 - Conflitti mostrati in chiaro: tieni la tua versione, quella del server o entrambe.
 - Si avvia con la sessione e lavora in background.
 
-## L'integrazione con File
+## L'integrazione con il file manager
+
+| | File (elementary OS) | Nemo (Linux Mint) |
+|---|---|---|
+| Cartelle sincronizzate nei segnalibri | facoltativo (Preferenze) | sì, attivo di default |
+| Sezione **Drive** ad albero nella barra laterale | con il pacchetto facoltativo qui sotto | no |
+| Emblemi di stato sui file | con il pacchetto facoltativo | sì, con `nemo-python` |
+| Menu contestuale **Elementary Drive** | con il pacchetto facoltativo | sì, con `nemo-python` |
+| Interruttore **Mostra Rete** | con il pacchetto facoltativo | no |
+
+Su Linux Mint basta installare `nemo-python` (`sudo apt install nemo-python`)
+e riavviare Nemo (`nemo -q`): l'estensione arriva con Elementary Drive e non
+modifica Nemo.
+
+### File su elementary OS
 
 Ci sono **due pacchetti separati**:
 
@@ -33,6 +48,36 @@ le Preferenze di Elementary Drive lo segnalano. Per riaverla basta rieseguire
 lo script del pacchetto di File.
 
 ## Installazione
+
+### Flatpak
+
+```bash
+flatpak install --user elementary-drive.flatpak   # il pacchetto creato dalla CI
+```
+
+Per crearlo da sé (servono `flatpak-builder` e Flathub):
+
+```bash
+flatpak-builder --user --install --force-clean build/flatpak \
+  flatpak/io.github.danielecamnasio.ElementaryDrive.yml
+```
+
+Con Flatpak funzionano la sincronizzazione, i segnalibri, l'avvio all'accesso
+e, su Linux Mint, gli emblemi e il menu di Nemo (l'app copia l'estensione in
+`~/.local/share/nemo-python/extensions`). **Non** funzionano con Flatpak, perché
+un Flatpak non può installare file di sistema né modificare altre app:
+
+- la sezione **Drive** ad albero di File e l'interruttore **Mostra Rete**
+  (servono il pacchetto .deb di File modificato);
+- gli emblemi e il menu contestuale in File (il plugin fa parte dello stesso
+  pacchetto .deb).
+
+Se ti servono queste funzioni su elementary OS, usa i pacchetti .deb.
+
+Dopo una modifica a `Cargo.lock`, rigenera le fonti per Flatpak con
+`python3 flatpak/gen-cargo-sources.py Cargo.lock > flatpak/cargo-sources.json`.
+
+### .deb
 
 ```bash
 # Dipendenze per compilare l'app
@@ -71,9 +116,11 @@ cargo test
 ```
 
 - `src/` l'app (Rust, gtk4-rs, granite-rs).
+- `nemo-integration/` l'estensione Python per Nemo (emblemi + menu contestuale).
+- `flatpak/` il manifest Flatpak.
 - `files-integration/` la sezione Drive (`DriveListBox.vala`), la patch per
   File 7.3.x e il plugin `elementary-drive` (emblemi + menu contestuale).
-- L'app parla con File tramite `~/.config/elementary-drive/sidebar.ini`
+- L'app parla con File e Nemo tramite `~/.config/elementary-drive/sidebar.ini`
   (cartelle e stato) e l'interfaccia D-Bus
   `io.github.danielecamnasio.ElementaryDrive.Files`.
 

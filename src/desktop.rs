@@ -1,0 +1,312 @@
+//! Differences between desktops (elementary OS with File, Linux Mint with
+//! Nemo, others) and between the .deb and the Flatpak build.
+
+use crate::config::{self, Config};
+use gtk::glib;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+/// True inside the Flatpak sandbox.
+pub fn in_flatpak() -> bool {
+    Path::new("/.flatpak-info").exists()
+}
+
+/// The person's real ~/.config, also from inside Flatpak (where
+/// XDG_CONFIG_HOME points into ~/.var/app). File, Nemo and the session read
+/// their files from here.
+pub fn host_config_dir() -> PathBuf {
+    if in_flatpak() {
+        std::env::var_os("HOST_XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| glib::home_dir().join(".config"))
+    } else {
+        glib::user_config_dir()
+    }
+}
+
+/// The person's real ~/.local/share, also from inside Flatpak.
+pub fn host_data_dir() -> PathBuf {
+    if in_flatpak() {
+        std::env::var_os("HOST_XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| glib::home_dir().join(".local/share"))
+    } else {
+        glib::user_data_dir()
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum FileManager {
+    /// io.elementary.files ("File"), elementary OS.
+    Files,
+    /// Nemo, Linux Mint / Cinnamon.
+    Nemo,
+    Other,
+}
+
+impl FileManager {
+    pub fn detect() -> Self {
+        Self::from_desktop(&std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default())
+    }
+
+    fn from_desktop(desktop: &str) -> Self {
+        let desktop = desktop.to_lowercase();
+        if desktop.contains("pantheon") {
+            FileManager::Files
+        } else if desktop.contains("cinnamon") {
+            FileManager::Nemo
+        } else {
+            FileManager::Other
+        }
+    }
+
+    /// The name people see, e.g. "Apri in File" / "Apri in Nemo".
+    pub fn name(self) -> &'static str {
+        match self {
+            FileManager::Files => "File",
+            FileManager::Nemo => "Nemo",
+            FileManager::Other => "file manager",
+        }
+    }
+
+    pub fn open_label(self) -> String {
+        match self {
+            FileManager::Other => "Apri cartella".into(),
+            fm => format!("Apri in {}", fm.name()),
+        }
+    }
+
+    /// Whether "Drive" goes in the bookmarks by default. With File the
+    /// optional "File with the Drive section" shows a tree instead.
+    pub fn bookmark_by_default(self) -> bool {
+        self != FileManager::Files
+    }
+}
+
+// ------------------------------------------------------------ bookmarks
+
+/// Bookmarks we added ourselves, so that we never touch the person's own.
+fn added_path() -> PathBuf {
+    config::data_dir().join("bookmarks-added")
+}
+
+fn bookmarks_path() -> PathBuf {
+    host_config_dir().join("gtk-3.0").join("bookmarks")
+}
+
+fn uri_of(path: &Path) -> Option<String> {
+    glib::filename_to_uri(path, None)
+        .ok()
+        .map(|u| u.to_string())
+}
+
+/// New content of the bookmarks file and the list of bookmarks that are ours.
+/// `current`: the file now; `added`: bookmarks we added before; `wanted`:
+/// (uri, name) that should be there.
+fn merge_bookmarks(
+    current: &str,
+    added: &BTreeSet<String>,
+    wanted: &[(String, String)],
+) -> (String, BTreeSet<String>) {
+    let mut lines: Vec<String> = Vec::new();
+    let mut present: BTreeSet<String> = BTreeSet::new();
+    let mut ours: BTreeSet<String> = BTreeSet::new();
+    for line in current.lines() {
+        let uri = line.split(' ').next().unwrap_or("").to_string();
+        if added.contains(&uri) {
+            // One of ours: keep it up to date or drop it.
+            if let Some((u, name)) = wanted.iter().find(|(u, _)| *u == uri) {
+                if present.insert(u.clone()) {
+                    lines.push(format!("{u} {name}"));
+                    ours.insert(u.clone());
+                }
+            }
+        } else {
+            // The person's own bookmark, even if it points to a synced folder.
+            present.insert(uri);
+            lines.push(line.to_string());
+        }
+    }
+    for (uri, name) in wanted {
+        if present.insert(uri.clone()) {
+            lines.push(format!("{uri} {name}"));
+            ours.insert(uri.clone());
+        }
+    }
+    let mut new = lines.join("\n");
+    if !new.is_empty() {
+        new.push('\n');
+    }
+    (new, ours)
+}
+
+/// Keep a bookmark for each synced folder in ~/.config/gtk-3.0/bookmarks,
+/// the list shared by Nemo, File and the file chooser.
+pub fn sync_bookmarks(config: &Config) {
+    let wanted: Vec<(String, String)> = if config.account.is_some() && config.show_bookmark() {
+        config
+            .folders
+            .iter()
+            .filter(|f| f.enabled)
+            .filter_map(|f| uri_of(&f.local).map(|u| (u, f.name.clone())))
+            .collect()
+    } else {
+        vec![]
+    };
+    let added: BTreeSet<String> = std::fs::read_to_string(added_path())
+        .unwrap_or_default()
+        .lines()
+        .map(str::to_string)
+        .collect();
+    if wanted.is_empty() && added.is_empty() {
+        return;
+    }
+    let current = std::fs::read_to_string(bookmarks_path()).unwrap_or_default();
+    let (new, ours) = merge_bookmarks(&current, &added, &wanted);
+    if new != current {
+        let path = bookmarks_path();
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        config::write_atomic(&path, new.as_bytes());
+    }
+    if ours != added {
+        let list: String = ours.iter().map(|u| format!("{u}\n")).collect();
+        let _ = std::fs::create_dir_all(config::data_dir());
+        let _ = std::fs::write(added_path(), list);
+    }
+}
+
+// -------------------------------------------- Nemo extension (Flatpak only)
+
+const NEMO_EXTENSION: &str = include_str!("../nemo-integration/elementary-drive.py");
+const EMBLEMS: [(&str, &str); 4] = [
+    (
+        "emblem-elementary-drive-synced.svg",
+        include_str!("../data/emblems/emblem-elementary-drive-synced.svg"),
+    ),
+    (
+        "emblem-elementary-drive-syncing.svg",
+        include_str!("../data/emblems/emblem-elementary-drive-syncing.svg"),
+    ),
+    (
+        "emblem-elementary-drive-error.svg",
+        include_str!("../data/emblems/emblem-elementary-drive-error.svg"),
+    ),
+    (
+        "emblem-elementary-drive-paused.svg",
+        include_str!("../data/emblems/emblem-elementary-drive-paused.svg"),
+    ),
+];
+
+fn write_if_changed(path: &Path, content: &str) {
+    if std::fs::read_to_string(path).ok().as_deref() == Some(content) {
+        return;
+    }
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(path, content);
+}
+
+/// The .deb puts the Nemo extension and the emblems in /usr. A Flatpak
+/// cannot, so it copies them to the person's ~/.local/share, where
+/// nemo-python and the icon theme also look.
+pub fn install_user_integration() {
+    if !in_flatpak() {
+        return;
+    }
+    let data = host_data_dir();
+    write_if_changed(
+        &data.join("nemo-python/extensions/elementary-drive.py"),
+        NEMO_EXTENSION,
+    );
+    for (name, svg) in EMBLEMS {
+        write_if_changed(&data.join("icons/hicolor/scalable/emblems").join(name), svg);
+    }
+}
+
+// ------------------------------------------------------------- autostart
+
+fn autostart_path() -> PathBuf {
+    host_config_dir()
+        .join("autostart")
+        .join(format!("{}.desktop", config::APP_ID))
+}
+
+/// Start the app when the person logs in.
+pub fn set_autostart(enabled: bool) {
+    let path = autostart_path();
+    if enabled {
+        let exec = if in_flatpak() {
+            format!(
+                "flatpak run --command=elementary-drive {} --background",
+                config::APP_ID
+            )
+        } else {
+            "elementary-drive --background".to_string()
+        };
+        write_if_changed(
+            &path,
+            &format!(
+                "[Desktop Entry]\nType=Application\nName={}\nExec={exec}\nIcon={}\nX-GNOME-Autostart-enabled=true\nNoDisplay=true\n",
+                config::APP_NAME,
+                config::APP_ID
+            ),
+        );
+    } else {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
+pub fn autostart_enabled() -> bool {
+    autostart_path().exists()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn set(items: &[&str]) -> BTreeSet<String> {
+        items.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn desktops() {
+        assert_eq!(FileManager::from_desktop("Pantheon"), FileManager::Files);
+        assert_eq!(FileManager::from_desktop("X-Cinnamon"), FileManager::Nemo);
+        assert_eq!(FileManager::from_desktop("GNOME"), FileManager::Other);
+    }
+
+    #[test]
+    fn bookmarks_keep_the_persons_own() {
+        let current = "file:///home/u/Documenti\nfile:///home/u/Drive Drive\n";
+        let wanted = vec![("file:///home/u/Drive".to_string(), "Drive".to_string())];
+        // The person added Drive themselves: leave it, it is not ours.
+        let (new, ours) = merge_bookmarks(current, &set(&[]), &wanted);
+        assert_eq!(new, current);
+        assert!(ours.is_empty());
+    }
+
+    #[test]
+    fn bookmarks_added_renamed_removed() {
+        let wanted = vec![("file:///home/u/Drive".to_string(), "Drive".to_string())];
+        let (new, ours) = merge_bookmarks("file:///home/u/Documenti\n", &set(&[]), &wanted);
+        assert_eq!(
+            new,
+            "file:///home/u/Documenti\nfile:///home/u/Drive Drive\n"
+        );
+        assert_eq!(ours, set(&["file:///home/u/Drive"]));
+
+        let renamed = vec![("file:///home/u/Drive".to_string(), "Cloud".to_string())];
+        let (new, _) = merge_bookmarks(&new, &ours, &renamed);
+        assert_eq!(
+            new,
+            "file:///home/u/Documenti\nfile:///home/u/Drive Cloud\n"
+        );
+
+        let (new, ours) = merge_bookmarks(&new, &ours, &[]);
+        assert_eq!(new, "file:///home/u/Documenti\n");
+        assert!(ours.is_empty());
+    }
+}

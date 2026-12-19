@@ -3,6 +3,7 @@
 
 mod app;
 mod config;
+mod desktop;
 mod integration;
 mod nextcloud;
 mod sync;

@@ -111,7 +111,8 @@ impl App {
             }
         ));
 
-        // D-Bus interface used by File's Elementary Drive plugin.
+        crate::desktop::install_user_integration();
+        // D-Bus interface used by the plugin of File and the extension of Nemo.
         if let Some(conn) = gtk_app.dbus_connection() {
             *app.dbus_id.borrow_mut() = integration::register(&conn, app.clone());
         }
@@ -333,6 +334,7 @@ impl App {
 
     fn write_sidebar(&self) {
         integration::write_sidebar(&self.config.borrow(), self.overall());
+        crate::desktop::sync_bookmarks(&self.config.borrow());
     }
 
     // ---------------------------------------------------------------- views
@@ -437,7 +439,7 @@ impl App {
             status.append(&status_label);
             row.append(&status);
 
-            let action = button("Apri in File");
+            let action = button(&crate::desktop::FileManager::detect().open_label());
             action.set_valign(gtk::Align::Center);
             row.append(&action);
             let more = flat_icon_button(
@@ -521,7 +523,8 @@ impl App {
         for c in ["success", "error", "accent"] {
             row.status_label.remove_css_class(c);
         }
-        row.action.set_label("Apri in File");
+        row.action
+            .set_label(&crate::desktop::FileManager::detect().open_label());
         let (icon, text, class) = if paused {
             ("media-playback-pause-symbolic", "In pausa".to_string(), "")
         } else if !enabled {
@@ -1376,7 +1379,7 @@ fn show_about(parent: &gtk::ApplicationWindow) {
         .program_name(config::APP_NAME)
         .logo_icon_name(config::APP_ID)
         .version(env!("CARGO_PKG_VERSION"))
-        .comments("Sincronizza le tue cartelle con Nextcloud, integrato con File di elementary OS.")
+        .comments("Sincronizza le tue cartelle con Nextcloud, integrato con il file manager (File di elementary OS, Nemo di Linux Mint).")
         .license_type(gtk::License::Gpl30)
         .website("https://github.com/danielecamnasio/elementary-drive")
         .authors([

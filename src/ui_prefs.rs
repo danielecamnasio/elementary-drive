@@ -76,11 +76,11 @@ pub fn show(app: &Rc<App>) {
     ));
     list.append(&row("Controlla le modifiche ogni", None, &interval));
     let autostart = gtk::Switch::builder()
-        .active(integration::autostart_enabled())
+        .active(crate::desktop::autostart_enabled())
         .build();
     autostart.update_property(&[gtk::accessible::Property::Label("Avvia all'accesso")]);
     autostart.connect_state_set(|_, on| {
-        integration::set_autostart(on);
+        crate::desktop::set_autostart(on);
         glib::Propagation::Proceed
     });
     list.append(&row(
@@ -90,43 +90,69 @@ pub fn show(app: &Rc<App>) {
     ));
     content.append(&list);
 
-    // ---- File
-    content.append(&granite::HeaderLabel::new("Barra laterale di File"));
+    // ---- file manager
+    let fm = crate::desktop::FileManager::detect();
+    content.append(&granite::HeaderLabel::new(&match fm {
+        crate::desktop::FileManager::Other => "Barra laterale del file manager".to_string(),
+        fm => format!("Barra laterale di {}", fm.name()),
+    }));
     let list = card_list();
-    match integration::files_settings() {
-        Some(settings) => {
-            let net = gtk::Switch::new();
-            net.update_property(&[gtk::accessible::Property::Label("Mostra Rete")]);
-            settings
-                .bind(integration::KEY_SHOW_NETWORK, &net, "active")
-                .build();
-            list.append(&row(
-                "Mostra Rete",
-                Some("Mostra la sezione Rete, con “Rete locale” e “Connetti server”."),
-                &net,
-            ));
-            let info = small_dim("La sezione “Drive” con l'albero delle cartelle è attiva.");
-            info.set_margin_start(12);
-            info.set_margin_end(12);
-            info.set_margin_top(6);
-            info.set_margin_bottom(10);
-            list.append(&info);
+    let bookmark = gtk::Switch::builder()
+        .active(app.config.borrow().show_bookmark())
+        .build();
+    bookmark.update_property(&[gtk::accessible::Property::Label("Drive nei segnalibri")]);
+    bookmark.connect_state_set(glib::clone!(
+        #[weak]
+        app,
+        #[upgrade_or]
+        glib::Propagation::Proceed,
+        move |_, on| {
+            app.apply_config(|c| c.bookmark = Some(on), None);
+            glib::Propagation::Proceed
         }
-        None => {
-            let b = vbox(4);
-            b.set_margin_start(12);
-            b.set_margin_end(12);
-            b.set_margin_top(10);
-            b.set_margin_bottom(10);
-            b.append(&label(
-                "La sezione “Drive” non è installata in File",
-                &["ed-row-title"],
-            ));
-            b.append(&small_dim(
-                "Installa il pacchetto facoltativo “File con la sezione Drive” per avere l'albero delle cartelle nella barra laterale, gli emblemi sui file e l'interruttore “Mostra Rete”. Se lo avevi già installato, un aggiornamento di elementary OS ha rimesso il File originale: reinstalla il pacchetto.",
-            ));
-            list.append(&b);
+    ));
+    list.append(&row(
+        "Drive nei segnalibri",
+        Some("Aggiunge le cartelle sincronizzate ai segnalibri della barra laterale."),
+        &bookmark,
+    ));
+
+    if fm == crate::desktop::FileManager::Files {
+        match integration::files_settings() {
+            Some(settings) => {
+                let net = gtk::Switch::new();
+                net.update_property(&[gtk::accessible::Property::Label("Mostra Rete")]);
+                settings
+                    .bind(integration::KEY_SHOW_NETWORK, &net, "active")
+                    .build();
+                list.append(&row(
+                    "Mostra Rete",
+                    Some("Mostra la sezione Rete, con “Rete locale” e “Connetti server”."),
+                    &net,
+                ));
+                list.append(&note(
+                    None,
+                    "La sezione “Drive” con l'albero delle cartelle è attiva.",
+                ));
+            }
+            None if crate::desktop::in_flatpak() => {
+                list.append(&note(
+                    Some("Sezione “Drive” non disponibile con Flatpak"),
+                    "L'albero delle cartelle in File richiede il pacchetto .deb “File con la sezione Drive”, che un Flatpak non può installare.",
+                ));
+            }
+            None => {
+                list.append(&note(
+                    Some("La sezione “Drive” non è installata in File"),
+                    "Installa il pacchetto facoltativo “File con la sezione Drive” per avere l'albero delle cartelle nella barra laterale, gli emblemi sui file e l'interruttore “Mostra Rete”. Se lo avevi già installato, un aggiornamento di elementary OS ha rimesso il File originale: reinstalla il pacchetto.",
+                ));
+            }
         }
+    } else if fm == crate::desktop::FileManager::Nemo {
+        list.append(&note(
+            None,
+            "Gli emblemi e il menu “Elementary Drive” in Nemo richiedono il pacchetto nemo-python (sudo apt install nemo-python). Dopo averlo installato, riavvia Nemo con nemo -q.",
+        ));
     }
     content.append(&list);
 
@@ -147,4 +173,18 @@ pub fn show(app: &Rc<App>) {
 
     win.set_child(Some(&content));
     win.present();
+}
+
+/// A block of explanatory text inside a card list.
+fn note(title: Option<&str>, text: &str) -> gtk::Box {
+    let b = vbox(4);
+    b.set_margin_start(12);
+    b.set_margin_end(12);
+    b.set_margin_top(8);
+    b.set_margin_bottom(10);
+    if let Some(title) = title {
+        b.append(&label(title, &["ed-row-title"]));
+    }
+    b.append(&small_dim(text));
+    b
 }
