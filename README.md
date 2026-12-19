@@ -47,7 +47,7 @@ Facoltativo, la sezione Drive in File:
 sudo apt install git meson valac gettext libgee-0.8-dev libgtk-3-dev libgranite-dev \
   libhandy-1-dev libportal-dev libportal-gtk3-dev libpoppler-glib-dev \
   libsqlite3-dev libcanberra-dev libgit2-glib-1.0-dev libcloudproviders-dev \
-  libzeitgeist-2.0-dev
+  libzeitgeist-2.0-dev desktop-file-utils
 ./packaging/build-files-deb.sh      # scarica il sorgente della versione di File installata
 sudo apt install ./dist/*+drive1_*.deb
 io.elementary.files -q              # riapri File
