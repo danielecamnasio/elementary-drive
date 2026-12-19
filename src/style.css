@@ -1,0 +1,79 @@
+/* Small additions on top of the elementary stylesheet. */
+
+.ed-sidebar {
+    border-right: 1px solid alpha(black, 0.12);
+}
+
+.ed-nav {
+    background: transparent;
+    margin: 0 6px;
+}
+
+.ed-nav row {
+    border-radius: 5px;
+}
+
+.ed-sidebar-button {
+    padding: 6px 6px;
+}
+
+.ed-row-title {
+    font-weight: 600;
+}
+
+.ed-field-label {
+    font-weight: 600;
+}
+
+.ed-status-card {
+    padding: 14px 16px;
+}
+
+.ed-status-icon {
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 50%;
+    background: alpha(@theme_selected_bg_color, 0.12);
+    color: @theme_selected_bg_color;
+}
+
+.ed-status-error { background: alpha(#c6262e, 0.12); color: #c6262e; }
+.ed-status-warning { background: alpha(#f37329, 0.14); color: #cc3b02; }
+.ed-status-ok { background: alpha(#68b723, 0.14); color: #3a9104; }
+
+.ed-card-list {
+    border-radius: 8px;
+}
+
+.ed-card-list > row:not(:last-child) {
+    border-bottom: 1px solid alpha(black, 0.07);
+}
+
+.ed-version {
+    border: 1px solid alpha(black, 0.12);
+    border-radius: 6px;
+    padding: 8px 10px;
+}
+
+.ed-dot {
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 50%;
+}
+.ed-dot-blue { background: #3689e6; }
+.ed-dot-green { background: #68b723; }
+.ed-dot-red { background: #c6262e; }
+.ed-dot-gray { background: #95a3ab; }
+
+.ed-badge-red {
+    background: #c6262e;
+    color: white;
+}
+
+.ed-link {
+    color: @theme_selected_bg_color;
+}
+
+label.success, image.success { color: #3a9104; }
+label.error, image.error { color: #c6262e; }
+label.accent { color: @theme_selected_bg_color; }

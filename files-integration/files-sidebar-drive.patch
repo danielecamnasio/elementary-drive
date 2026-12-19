@@ -1,0 +1,188 @@
+diff --git a/data/schemas/io.elementary.files.gschema.xml b/data/schemas/io.elementary.files.gschema.xml
+index 06efa20..a41a961 100644
+--- a/data/schemas/io.elementary.files.gschema.xml
++++ b/data/schemas/io.elementary.files.gschema.xml
+@@ -92,6 +92,16 @@
+       <summary>Categorie Network expander</summary>
+       <description>Expand/Collapse categorie Network</description>
+     </key>
++    <key type="b" name="sidebar-cat-drive-expander">
++      <default>true</default>
++      <summary>Drive expander</summary>
++      <description>Expand/Collapse the Drive section (Elementary Drive)</description>
++    </key>
++    <key type="b" name="sidebar-show-network">
++      <default>true</default>
++      <summary>Show the Network section</summary>
++      <description>Show the Network section and the Connect Server button in the sidebar (set by Elementary Drive)</description>
++    </key>
+     <key name="window-size" type="(ii)">
+       <default>(1000, 680)</default>
+       <summary>Most recent window size</summary>
+diff --git a/plugins/meson.build b/plugins/meson.build
+index d041d50..969eabf 100644
+--- a/plugins/meson.build
++++ b/plugins/meson.build
+@@ -4,3 +4,4 @@ subdir('pantheon-files-ctags')
+ subdir('pantheon-files-cloud')
+ subdir('git')
+ subdir('send-by-email')
++subdir('elementary-drive')
+diff --git a/src/View/Sidebar/SidebarWindow.vala b/src/View/Sidebar/SidebarWindow.vala
+index 189c27e..f884878 100644
+--- a/src/View/Sidebar/SidebarWindow.vala
++++ b/src/View/Sidebar/SidebarWindow.vala
+@@ -13,6 +13,7 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
+     private BookmarkListBox bookmark_listbox;
+     private DeviceListBox device_listbox;
+     private NetworkListBox network_listbox;
++    private DriveListBox drive_listbox;
+ 
+     private string selected_uri = "";
+     private bool loading = false;
+@@ -32,6 +33,7 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
+         bookmark_listbox = new BookmarkListBox (this);
+         device_listbox = new DeviceListBox (this);
+         network_listbox = new NetworkListBox (this);
++        drive_listbox = new DriveListBox (this);
+ 
+         var bookmark_expander = new SidebarExpander (_("Bookmarks")) {
+             tooltip_text = _("Common places plus saved folders and files")
+@@ -41,6 +43,33 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
+             child = bookmark_listbox
+         };
+ 
++        /* Elementary Drive: folders synced with Nextcloud, as a tree. */
++        var drive_expander = new SidebarExpander ("Drive") {
++            tooltip_text = _("Folders synced with Nextcloud by Elementary Drive")
++        };
++
++        var drive_spinner = new Gtk.Spinner () {
++            tooltip_text = _("Syncing…"),
++            margin_end = 6,
++            no_show_all = true
++        };
++        var drive_problem = new Gtk.Image.from_icon_name ("dialog-warning-symbolic", Gtk.IconSize.MENU) {
++            margin_end = 6,
++            no_show_all = true
++        };
++        var drive_paused = new Gtk.Image.from_icon_name ("media-playback-pause-symbolic", Gtk.IconSize.MENU) {
++            tooltip_text = _("Sync paused"),
++            margin_end = 6,
++            no_show_all = true
++        };
++        drive_expander.add_status (drive_spinner);
++        drive_expander.add_status (drive_problem);
++        drive_expander.add_status (drive_paused);
++
++        var drive_revealer = new Gtk.Revealer () {
++            child = drive_listbox
++        };
++
+         /// TRANSLATORS: Generic term for collection of storage devices, mount points, etc.
+         var device_expander = new SidebarExpander (_("Storage")) {
+             tooltip_text = _("Internal and connected storage devices")
+@@ -64,6 +93,8 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
+         };
+         bookmarklists_box.add (bookmark_expander);
+         bookmarklists_box.add (bookmark_revealer);
++        bookmarklists_box.add (drive_expander);
++        bookmarklists_box.add (drive_revealer);
+         bookmarklists_box.add (device_expander);
+         bookmarklists_box.add (device_revealer);
+         bookmarklists_box.add (network_expander);
+@@ -128,6 +159,45 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
+         network_expander.bind_property (
+             "active", network_revealer, "reveal-child", SYNC_CREATE
+         );
++
++        app_preferences.bind (
++            "sidebar-cat-drive-expander", drive_expander, "active", DEFAULT
++        );
++        drive_expander.bind_property (
++            "active", drive_revealer, "reveal-child", SYNC_CREATE
++        );
++
++        /* From here on the visibility of these sections is ours: the window's
++         * own show_all () must not bring them back. */
++        drive_expander.no_show_all = true;
++        drive_revealer.no_show_all = true;
++
++        /* Show the Drive section only when Elementary Drive is set up. */
++        drive_listbox.bind_property ("available", drive_expander, "visible", SYNC_CREATE);
++        drive_listbox.bind_property ("available", drive_revealer, "visible", SYNC_CREATE);
++
++        drive_listbox.notify["state"].connect (() => {
++            update_drive_state (drive_listbox.state, drive_spinner, drive_problem, drive_paused);
++        });
++        update_drive_state (drive_listbox.state, drive_spinner, drive_problem, drive_paused);
++
++        /* Elementary Drive can hide the Network section (and "Connect Server…"). */
++        if (!Files.is_admin ()) {
++            network_expander.no_show_all = true;
++            network_revealer.no_show_all = true;
++            action_bar.no_show_all = true;
++            app_preferences.bind ("sidebar-show-network", network_expander, "visible", GET);
++            app_preferences.bind ("sidebar-show-network", network_revealer, "visible", GET);
++            app_preferences.bind ("sidebar-show-network", action_bar, "visible", GET);
++        }
++    }
++
++    private void update_drive_state (string state, Gtk.Spinner spinner, Gtk.Image problem, Gtk.Image paused) {
++        spinner.visible = state == "syncing";
++        spinner.active = state == "syncing";
++        problem.visible = state == "error";
++        problem.tooltip_text = _("Some files could not be synced. Open Elementary Drive for details.");
++        paused.visible = state == "paused";
+     }
+ 
+     private void refresh (bool bookmarks = true, bool devices = true, bool network = true) {
+@@ -208,6 +278,7 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
+             bookmark_listbox.select_uri (location);
+             device_listbox.select_uri (location);
+             network_listbox.select_uri (location);
++            drive_listbox.select_uri (location);
+ 
+             return Source.REMOVE;
+         });
+@@ -242,6 +313,7 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
+     private class SidebarExpander : Gtk.ToggleButton {
+         public string expander_label { get; construct; }
+         private static Gtk.CssProvider expander_provider;
++        private Gtk.Box box;
+ 
+         public SidebarExpander (string label) {
+             Object (expander_label: label);
+@@ -264,7 +336,7 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
+             arrow_style_context.add_class (Gtk.STYLE_CLASS_ARROW);
+             arrow_style_context.add_provider (expander_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+ 
+-            var box = new Gtk.Box (HORIZONTAL, 0);
++            box = new Gtk.Box (HORIZONTAL, 0);
+             box.add (title);
+             box.add (arrow);
+ 
+@@ -275,5 +347,11 @@ public class Sidebar.SidebarWindow : Gtk.Box, Files.SidebarInterface {
+             style_context.add_class (Gtk.STYLE_CLASS_EXPANDER);
+             style_context.add_provider (expander_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+         }
++
++        /* Show a status widget between the title and the arrow. */
++        public void add_status (Gtk.Widget widget) {
++            box.pack_start (widget, false, false, 0);
++            box.reorder_child (widget, (int) box.get_children ().length () - 2);
++        }
+     }
+ }
+diff --git a/src/meson.build b/src/meson.build
+index e5f44ba..14d489e 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -55,6 +55,7 @@ pantheon_files_exec = executable (
+     'View/Sidebar/BookmarkListBox.vala',
+     'View/Sidebar/BookmarkRow.vala',
+     'View/Sidebar/DeviceListBox.vala',
++    'View/Sidebar/DriveListBox.vala',
+     'View/Sidebar/DriveRow.vala',
+     'View/Sidebar/NetworkListBox.vala',
+     'View/Sidebar/NetworkRow.vala',

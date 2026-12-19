@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.danielecamnasio.ElementaryDrive</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Elementary Drive</name>
+  <summary>Sincronizza le tue cartelle con Nextcloud</summary>
+  <description>
+    <p>
+      Elementary Drive è un client Nextcloud leggero pensato per elementary OS.
+      Tiene allineate in entrambe le direzioni le cartelle che scegli e si
+      integra con File: i file mostrano lo stato della sincronizzazione e il
+      menu contestuale permette di condividerli o aprirli su Nextcloud.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.danielecamnasio.ElementaryDrive.desktop</launchable>
+  <url type="homepage">https://github.com/danielecamnasio/elementary-drive</url>
+  <url type="bugtracker">https://github.com/danielecamnasio/elementary-drive/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-19">
+      <description>
+        <p>Riscrittura completa: solo Nextcloud, grafica elementary OS, integrazione con File.</p>
+      </description>
+    </release>
+  </releases>
+</component>

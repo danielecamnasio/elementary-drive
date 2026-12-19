@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Elementary Drive
+GenericName=Sincronizzazione Nextcloud
+Comment=Sincronizza le tue cartelle con Nextcloud
+Comment[en]=Keep your folders in sync with Nextcloud
+Exec=elementary-drive
+Icon=io.github.danielecamnasio.ElementaryDrive
+Terminal=false
+Categories=Network;FileTransfer;GTK;
+Keywords=nextcloud;cloud;sync;sincronizzazione;drive;
+StartupNotify=true
+DBusActivatable=false
+SingleMainWindow=true
+X-GNOME-UsesNotifications=true
