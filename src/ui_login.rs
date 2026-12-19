@@ -186,7 +186,9 @@ impl LoginView {
         widget.add_css_class("ed-welcome");
         widget.append(&stack);
         stack.set_vexpand(true);
-        let foot = small_dim("Drive non salva la tua password: l'accesso resta nel portachiavi di sistema.");
+        let foot = small_dim(
+            "Drive non salva la tua password: l'accesso resta nel portachiavi di sistema.",
+        );
         foot.set_halign(gtk::Align::Center);
         foot.set_margin_bottom(16);
         foot.set_margin_top(8);
