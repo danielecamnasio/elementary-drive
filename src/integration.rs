@@ -15,11 +15,11 @@ use gtk::gio;
 use gtk::glib;
 use std::path::PathBuf;
 
-pub const OBJECT_PATH: &str = "/io/github/danielecamnasio/ElementaryDrive";
-pub const INTERFACE: &str = "io.github.danielecamnasio.ElementaryDrive.Files";
+pub const OBJECT_PATH: &str = "/io/github/danielecamnasio/Drive";
+pub const INTERFACE: &str = "io.github.danielecamnasio.Drive.Files";
 
 const XML: &str = r#"<node>
-  <interface name="io.github.danielecamnasio.ElementaryDrive.Files">
+  <interface name="io.github.danielecamnasio.Drive.Files">
     <method name="GetStatuses">
       <arg type="as" name="paths" direction="in"/>
       <arg type="as" name="states" direction="out"/>
@@ -160,7 +160,7 @@ pub fn write_sidebar(config: &Config, state: SidebarState) {
     );
     kf.set_boolean("Drive", "Connected", config.account.is_some());
     // File and Nemo read it from the real ~/.config, also with the Flatpak.
-    let dir = crate::desktop::host_config_dir().join("elementary-drive");
+    let dir = crate::desktop::host_config_dir().join("drive");
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("sidebar.ini");
     let new = kf.to_data().to_string();

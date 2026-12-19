@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-pub const APP_ID: &str = "io.github.danielecamnasio.ElementaryDrive";
+pub const APP_ID: &str = "io.github.danielecamnasio.Drive";
 pub const APP_NAME: &str = "Drive";
 /// Name of the per-folder file with exclusion patterns (one glob per line).
 pub const EXCLUDE_FILE: &str = ".sync-exclude.lst";
@@ -102,11 +102,11 @@ impl Default for Config {
 }
 
 pub fn config_dir() -> PathBuf {
-    gtk::glib::user_config_dir().join("elementary-drive")
+    gtk::glib::user_config_dir().join("drive")
 }
 
 pub fn data_dir() -> PathBuf {
-    gtk::glib::user_data_dir().join("elementary-drive")
+    gtk::glib::user_data_dir().join("drive")
 }
 
 pub fn state_path(folder_id: &str) -> PathBuf {
@@ -165,10 +165,14 @@ pub fn write_atomic(path: &Path, data: &[u8]) {
 // ------------------------------------------------------------------ keyring
 
 fn schema() -> libsecret::Schema {
+    schema_named(APP_ID)
+}
+
+fn schema_named(name: &str) -> libsecret::Schema {
     let mut attrs = HashMap::new();
     attrs.insert("server", libsecret::SchemaAttributeType::String);
     attrs.insert("user", libsecret::SchemaAttributeType::String);
-    libsecret::Schema::new(APP_ID, libsecret::SchemaFlags::NONE, attrs)
+    libsecret::Schema::new(name, libsecret::SchemaFlags::NONE, attrs)
 }
 
 pub fn store_password(account: &Account, password: &str) -> Result<(), String> {
@@ -190,10 +194,28 @@ pub fn lookup_password(account: &Account) -> Option<String> {
     let mut attrs = HashMap::new();
     attrs.insert("server", account.server.as_str());
     attrs.insert("user", account.login_name.as_str());
-    libsecret::password_lookup_sync(Some(&schema()), attrs, gtk::gio::Cancellable::NONE)
-        .ok()
-        .flatten()
-        .map(|s| s.to_string())
+    let found = libsecret::password_lookup_sync(
+        Some(&schema()),
+        attrs.clone(),
+        gtk::gio::Cancellable::NONE,
+    )
+    .ok()
+    .flatten()
+    .map(|s| s.to_string());
+    if found.is_some() {
+        return found;
+    }
+    // Saved before the app was renamed: move it under the new name.
+    let old = schema_named(crate::desktop::OLD_APP_ID);
+    let pw =
+        libsecret::password_lookup_sync(Some(&old), attrs.clone(), gtk::gio::Cancellable::NONE)
+            .ok()
+            .flatten()
+            .map(|s| s.to_string())?;
+    if store_password(account, &pw).is_ok() {
+        let _ = libsecret::password_clear_sync(Some(&old), attrs, gtk::gio::Cancellable::NONE);
+    }
+    Some(pw)
 }
 
 pub fn clear_password(account: &Account) {

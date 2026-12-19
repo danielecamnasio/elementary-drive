@@ -21,6 +21,7 @@ use gtk::prelude::*;
 const CSS: &str = include_str!("style.css");
 
 fn main() -> glib::ExitCode {
+    desktop::migrate_old_names();
     let gtk_app = gtk::Application::builder()
         .application_id(config::APP_ID)
         .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)

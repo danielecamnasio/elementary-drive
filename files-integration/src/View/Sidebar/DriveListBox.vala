@@ -5,7 +5,7 @@
  * The "Drive" section of the sidebar: the folders that Drive keeps
  * in sync with Nextcloud, shown as a tree that expands like in a file chooser.
  *
- * Drive describes what to show in ~/.config/elementary-drive/sidebar.ini:
+ * Drive describes what to show in ~/.config/drive/sidebar.ini:
  *
  *   [Drive]
  *   Roots=/home/me/Drive;
@@ -18,7 +18,7 @@
  */
 
 public class Sidebar.DriveListBox : Gtk.Box {
-    public const string APP_BUS_NAME = "io.github.danielecamnasio.ElementaryDrive";
+    public const string APP_BUS_NAME = "io.github.danielecamnasio.Drive";
 
     public Files.SidebarInterface sidebar { get; construct; }
 
@@ -76,7 +76,7 @@ public class Sidebar.DriveListBox : Gtk.Box {
     }
 
     public static File config_path () {
-        return File.new_build_filename (Environment.get_user_config_dir (), "elementary-drive", "sidebar.ini");
+        return File.new_build_filename (Environment.get_user_config_dir (), "drive", "sidebar.ini");
     }
 
     private void queue_reload () {

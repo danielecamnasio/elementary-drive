@@ -36,7 +36,7 @@ Su Linux Mint (Cinnamon) l'app ha l'aspetto delle XApp di Mint: barra del
 titolo normale, barra dei menu (File, Modifica, Aiuto), barra degli strumenti
 e tema Mint-Y, chiaro o scuro come il resto del sistema. Su elementary OS e
 altrove ha l'aspetto di elementary. Per forzarne uno:
-`ELEMENTARY_DRIVE_LOOK=xapp` oppure `ELEMENTARY_DRIVE_LOOK=elementary`.
+`DRIVE_LOOK=xapp` oppure `DRIVE_LOOK=elementary`.
 
 ### File su elementary OS
 
@@ -44,7 +44,7 @@ Ci sono **due pacchetti separati**:
 
 | Pacchetto | Cosa fa | Obbligatorio |
 |---|---|---|
-| `elementary-drive` | L'app di sincronizzazione. Non tocca File. | Sì |
+| `drive` | L'app di sincronizzazione. Non tocca File. | Sì |
 | *File con la sezione Drive* (`io.elementary.files` con versione `…+drive1`) | File di elementary OS, stessa versione di quello installato, con la sezione **Drive** ad albero nella barra laterale, gli emblemi di stato sui file, il menu contestuale **Drive** (Copia link di condivisione, Apri su Nextcloud, Sincronizza ora, Escludi dalla sincronizzazione) e l'interruttore **Mostra Rete** nelle Preferenze di Drive. | No |
 
 Il plugin di File non avvia mai l'app: se Drive è chiusa, File
@@ -60,14 +60,14 @@ lo script del pacchetto di File.
 ### Flatpak
 
 ```bash
-flatpak install --user elementary-drive.flatpak   # il pacchetto creato dalla CI
+flatpak install --user drive.flatpak   # il pacchetto creato dalla CI
 ```
 
 Per crearlo da sé (servono `flatpak-builder` e Flathub):
 
 ```bash
 flatpak-builder --user --install --force-clean build/flatpak \
-  flatpak/io.github.danielecamnasio.ElementaryDrive.yml
+  flatpak/io.github.danielecamnasio.Drive.yml
 ```
 
 Con Flatpak funzionano la sincronizzazione, i segnalibri, l'avvio all'accesso
@@ -91,7 +91,7 @@ Dopo una modifica a `Cargo.lock`, rigenera le fonti per Flatpak con
 # Dipendenze per compilare l'app
 sudo apt install cargo libgtk-4-dev libgranite-7-dev libsecret-1-dev
 ./packaging/build-app-deb.sh
-sudo apt install ./dist/elementary-drive_*.deb
+sudo apt install ./dist/drive_*.deb
 ```
 
 Facoltativo, la sezione Drive in File:
@@ -127,10 +127,10 @@ cargo test
 - `nemo-integration/` l'estensione Python per Nemo (emblemi + menu contestuale).
 - `flatpak/` il manifest Flatpak.
 - `files-integration/` la sezione Drive (`DriveListBox.vala`), la patch per
-  File 7.3.x e il plugin `elementary-drive` (emblemi + menu contestuale).
-- L'app parla con File e Nemo tramite `~/.config/elementary-drive/sidebar.ini`
+  File 7.3.x e il plugin `drive` (emblemi + menu contestuale).
+- L'app parla con File e Nemo tramite `~/.config/drive/sidebar.ini`
   (cartelle e stato) e l'interfaccia D-Bus
-  `io.github.danielecamnasio.ElementaryDrive.Files`.
+  `io.github.danielecamnasio.Drive.Files`.
 
 ## Licenza e crediti
 

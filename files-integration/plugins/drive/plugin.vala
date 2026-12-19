@@ -11,8 +11,8 @@
  * menu only offers to open it.
  */
 
-[DBus (name = "io.github.danielecamnasio.ElementaryDrive.Files")]
-public interface ElementaryDrive.Service : Object {
+[DBus (name = "io.github.danielecamnasio.Drive.Files")]
+public interface DriveApp.Service : Object {
     public abstract async string[] get_statuses (string[] paths) throws Error;
     public abstract async void sync_now () throws Error;
     public abstract async void show_window () throws Error;
@@ -21,13 +21,13 @@ public interface ElementaryDrive.Service : Object {
     public abstract async void exclude (string path) throws Error;
 }
 
-public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
-    private const string BUS_NAME = "io.github.danielecamnasio.ElementaryDrive";
-    private const string OBJECT_PATH = "/io/github/danielecamnasio/ElementaryDrive";
-    private const string EMBLEM_PREFIX = "emblem-elementary-drive-";
+public class Files.Plugins.Drive : Files.Plugins.Base {
+    private const string BUS_NAME = "io.github.danielecamnasio.Drive";
+    private const string OBJECT_PATH = "/io/github/danielecamnasio/Drive";
+    private const string EMBLEM_PREFIX = "emblem-drive-";
     private const int MAX_KNOWN = 5000;
 
-    private global::ElementaryDrive.Service? service = null;
+    private global::DriveApp.Service? service = null;
     private bool app_running = false;
     private string[] roots = {};
 
@@ -39,13 +39,13 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
     private uint config_id = 0;
     private FileMonitor? monitor = null;
 
-    public ElementaryDrive () {
+    public Drive () {
         states = new HashTable<string, string> (str_hash, str_equal);
         known = new HashTable<string, Files.File> (str_hash, str_equal);
         pending = new HashTable<string, Files.File> (str_hash, str_equal);
 
         load_roots ();
-        var config = GLib.File.new_build_filename (Environment.get_user_config_dir (), "elementary-drive");
+        var config = GLib.File.new_build_filename (Environment.get_user_config_dir (), "drive");
         try {
             monitor = config.monitor_directory (FileMonitorFlags.WATCH_MOVES, null);
             monitor.changed.connect ((file, other, event) => {
@@ -63,7 +63,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
 
     private void on_appeared (DBusConnection connection, string name, string owner) {
         app_running = true;
-        Bus.get_proxy.begin<global::ElementaryDrive.Service> (
+        Bus.get_proxy.begin<global::DriveApp.Service> (
             BusType.SESSION, BUS_NAME, OBJECT_PATH, DBusProxyFlags.DO_NOT_AUTO_START, null,
             (obj, res) => {
                 try {
@@ -102,7 +102,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
         var kf = new KeyFile ();
         try {
             kf.load_from_file (
-                Path.build_filename (Environment.get_user_config_dir (), "elementary-drive", "sidebar.ini"),
+                Path.build_filename (Environment.get_user_config_dir (), "drive", "sidebar.ini"),
                 KeyFileFlags.NONE
             );
             if (kf.get_boolean ("Drive", "Connected")) {
@@ -370,7 +370,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
             clipboard.set_text (url, -1);
             var notification = new Notification ("Link copiato");
             notification.set_body ("Il link di condivisione di “%s” è negli appunti.".printf (Path.get_basename (path)));
-            GLib.Application.get_default ().send_notification ("elementary-drive-share", notification);
+            GLib.Application.get_default ().send_notification ("drive-share", notification);
         } catch (Error e) {
             show_error ("Impossibile creare il link di condivisione", e);
         }
@@ -403,5 +403,5 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
 }
 
 public Files.Plugins.Base module_init () {
-    return new Files.Plugins.ElementaryDrive ();
+    return new Files.Plugins.Drive ();
 }

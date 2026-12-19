@@ -6,6 +6,46 @@ use gtk::glib;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+/// Names used before the app was renamed "Drive", only to move old settings.
+pub const OLD_APP_ID: &str = "io.github.danielecamnasio.ElementaryDrive";
+const OLD_DIR: &str = "elementary-drive";
+
+/// Move settings, sync state and integration files left by the version
+/// with the old name, so that an update keeps the account and the folders.
+pub fn migrate_old_names() {
+    for base in [glib::user_config_dir(), glib::user_data_dir()] {
+        let old = base.join(OLD_DIR);
+        let new = base.join("drive");
+        if old.is_dir() && !new.exists() {
+            let _ = std::fs::rename(&old, &new);
+        }
+    }
+    if in_flatpak() {
+        // Only sidebar.ini lived in the real ~/.config: the app writes a new one.
+        let old = host_config_dir().join(OLD_DIR);
+        let _ = std::fs::remove_file(old.join("sidebar.ini"));
+        let _ = std::fs::remove_dir(old);
+    }
+    let old_autostart = host_config_dir()
+        .join("autostart")
+        .join(format!("{OLD_APP_ID}.desktop"));
+    if old_autostart.exists() {
+        let _ = std::fs::remove_file(old_autostart);
+        set_autostart(true);
+    }
+    // Files the Flatpak copied into ~/.local/share with the old names.
+    if in_flatpak() {
+        let data = host_data_dir();
+        let _ = std::fs::remove_file(data.join("nemo-python/extensions/elementary-drive.py"));
+        for state in ["synced", "syncing", "error", "paused"] {
+            let _ = std::fs::remove_file(
+                data.join("icons/hicolor/scalable/emblems")
+                    .join(format!("emblem-elementary-drive-{state}.svg")),
+            );
+        }
+    }
+}
+
 /// True inside the Flatpak sandbox.
 pub fn in_flatpak() -> bool {
     Path::new("/.flatpak-info").exists()
@@ -85,9 +125,9 @@ impl FileManager {
 
 /// Whether the app should look like a Linux Mint XApp (title bar from the
 /// window manager, menu bar, toolbar, Mint theme) instead of an elementary
-/// app. ELEMENTARY_DRIVE_LOOK=xapp|elementary forces one.
+/// app. DRIVE_LOOK=xapp|elementary forces one.
 pub fn xapp_look() -> bool {
-    match std::env::var("ELEMENTARY_DRIVE_LOOK").as_deref() {
+    match std::env::var("DRIVE_LOOK").as_deref() {
         Ok("xapp") => true,
         Ok("elementary") => false,
         _ => FileManager::detect() == FileManager::Nemo,
@@ -190,23 +230,23 @@ pub fn sync_bookmarks(config: &Config) {
 
 // -------------------------------------------- Nemo extension (Flatpak only)
 
-const NEMO_EXTENSION: &str = include_str!("../nemo-integration/elementary-drive.py");
+const NEMO_EXTENSION: &str = include_str!("../nemo-integration/drive.py");
 const EMBLEMS: [(&str, &str); 4] = [
     (
-        "emblem-elementary-drive-synced.svg",
-        include_str!("../data/emblems/emblem-elementary-drive-synced.svg"),
+        "emblem-drive-synced.svg",
+        include_str!("../data/emblems/emblem-drive-synced.svg"),
     ),
     (
-        "emblem-elementary-drive-syncing.svg",
-        include_str!("../data/emblems/emblem-elementary-drive-syncing.svg"),
+        "emblem-drive-syncing.svg",
+        include_str!("../data/emblems/emblem-drive-syncing.svg"),
     ),
     (
-        "emblem-elementary-drive-error.svg",
-        include_str!("../data/emblems/emblem-elementary-drive-error.svg"),
+        "emblem-drive-error.svg",
+        include_str!("../data/emblems/emblem-drive-error.svg"),
     ),
     (
-        "emblem-elementary-drive-paused.svg",
-        include_str!("../data/emblems/emblem-elementary-drive-paused.svg"),
+        "emblem-drive-paused.svg",
+        include_str!("../data/emblems/emblem-drive-paused.svg"),
     ),
 ];
 
@@ -229,7 +269,7 @@ pub fn install_user_integration() {
     }
     let data = host_data_dir();
     write_if_changed(
-        &data.join("nemo-python/extensions/elementary-drive.py"),
+        &data.join("nemo-python/extensions/drive.py"),
         NEMO_EXTENSION,
     );
     for (name, svg) in EMBLEMS {
@@ -251,11 +291,11 @@ pub fn set_autostart(enabled: bool) {
     if enabled {
         let exec = if in_flatpak() {
             format!(
-                "flatpak run --command=elementary-drive {} --background",
+                "flatpak run --command=drive {} --background",
                 config::APP_ID
             )
         } else {
-            "elementary-drive --background".to_string()
+            "drive --background".to_string()
         };
         write_if_changed(
             &path,

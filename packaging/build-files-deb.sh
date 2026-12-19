@@ -43,7 +43,7 @@ git clone --quiet --depth 1 --branch "$UPSTREAM" https://github.com/elementary/f
 
 cd "$WORK/src"
 cp "$ROOT/files-integration/src/View/Sidebar/DriveListBox.vala" src/View/Sidebar/
-cp -r "$ROOT/files-integration/plugins/elementary-drive" plugins/
+cp -r "$ROOT/files-integration/plugins/drive" plugins/
 if ! patch -p1 --forward < "$ROOT/files-integration/files-sidebar-drive.patch"; then
     echo "La modifica non si applica a File $UPSTREAM: serve aggiornare Drive." >&2
     exit 1

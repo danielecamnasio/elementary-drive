@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.danielecamnasio.ElementaryDrive</id>
+  <id>io.github.danielecamnasio.Drive</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Drive</name>
@@ -13,7 +13,7 @@
       menu contestuale permette di condividerli o aprirli su Nextcloud.
     </p>
   </description>
-  <launchable type="desktop-id">io.github.danielecamnasio.ElementaryDrive.desktop</launchable>
+  <launchable type="desktop-id">io.github.danielecamnasio.Drive.desktop</launchable>
   <url type="homepage">https://github.com/danielecamnasio/elementary-drive</url>
   <url type="bugtracker">https://github.com/danielecamnasio/elementary-drive/issues</url>
   <content_rating type="oars-1.1"/>

@@ -1,10 +1,10 @@
-app-id: io.github.danielecamnasio.ElementaryDrive
+app-id: io.github.danielecamnasio.Drive
 runtime: org.gnome.Platform
 runtime-version: '50'
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
-command: elementary-drive
+command: drive
 finish-args:
   - --share=network
   - --share=ipc
@@ -15,7 +15,7 @@ finish-args:
   - --filesystem=home
   # Files read by File and Nemo, the shared bookmarks and the autostart entry
   # live in the real ~/.config, not in the sandbox.
-  - --filesystem=xdg-config/elementary-drive:create
+  - --filesystem=xdg-config/drive:create
   - --filesystem=xdg-config/gtk-3.0:create
   - --filesystem=xdg-config/autostart:create
   # Nemo extension and emblems, copied to ~/.local/share at start.
@@ -68,17 +68,17 @@ modules:
         url: https://github.com/elementary/granite.git
         tag: 7.6.0
 
-  - name: elementary-drive
+  - name: drive
     buildsystem: simple
     build-options:
       env:
-        CARGO_HOME: /run/build/elementary-drive/cargo
+        CARGO_HOME: /run/build/drive/cargo
     build-commands:
       - cargo --offline build --release --locked
-      - install -Dm755 target/release/elementary-drive /app/bin/elementary-drive
-      - install -Dm644 data/io.github.danielecamnasio.ElementaryDrive.desktop /app/share/applications/io.github.danielecamnasio.ElementaryDrive.desktop
-      - install -Dm644 data/io.github.danielecamnasio.ElementaryDrive.metainfo.xml /app/share/metainfo/io.github.danielecamnasio.ElementaryDrive.metainfo.xml
-      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 data/icons/$s.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.danielecamnasio.ElementaryDrive.png; done
+      - install -Dm755 target/release/drive /app/bin/drive
+      - install -Dm644 data/io.github.danielecamnasio.Drive.desktop /app/share/applications/io.github.danielecamnasio.Drive.desktop
+      - install -Dm644 data/io.github.danielecamnasio.Drive.metainfo.xml /app/share/metainfo/io.github.danielecamnasio.Drive.metainfo.xml
+      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 data/icons/$s.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.danielecamnasio.Drive.png; done
     sources:
       - type: dir
         path: ..

@@ -36,7 +36,7 @@ const SEGMENT: &AsciiSet = &CONTROLS
     .add(b'=')
     .add(b'\'');
 
-const USER_AGENT: &str = concat!("ElementaryDrive/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("Drive/", env!("CARGO_PKG_VERSION"));
 
 #[derive(Debug, Clone)]
 pub struct Error(pub String);

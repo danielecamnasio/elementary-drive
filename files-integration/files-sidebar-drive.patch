@@ -27,7 +27,7 @@ index d041d50..969eabf 100644
  subdir('pantheon-files-cloud')
  subdir('git')
  subdir('send-by-email')
-+subdir('elementary-drive')
++subdir('drive')
 diff --git a/src/View/Sidebar/SidebarWindow.vala b/src/View/Sidebar/SidebarWindow.vala
 index 189c27e..f884878 100644
 --- a/src/View/Sidebar/SidebarWindow.vala

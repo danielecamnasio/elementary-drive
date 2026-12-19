@@ -19,11 +19,11 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Nemo  # noqa: E402
 
-BUS_NAME = "io.github.danielecamnasio.ElementaryDrive"
-OBJECT_PATH = "/io/github/danielecamnasio/ElementaryDrive"
-INTERFACE = "io.github.danielecamnasio.ElementaryDrive.Files"
-EMBLEM_PREFIX = "elementary-drive-"  # Nemo adds "emblem-" in front
-SIDEBAR_INI = os.path.join(GLib.get_user_config_dir(), "elementary-drive", "sidebar.ini")
+BUS_NAME = "io.github.danielecamnasio.Drive"
+OBJECT_PATH = "/io/github/danielecamnasio/Drive"
+INTERFACE = "io.github.danielecamnasio.Drive.Files"
+EMBLEM_PREFIX = "drive-"  # Nemo adds "emblem-" in front
+SIDEBAR_INI = os.path.join(GLib.get_user_config_dir(), "drive", "sidebar.ini")
 MAX_KNOWN = 5000
 
 
@@ -34,7 +34,7 @@ def path_of(item):
     return unquote(urlparse(item.get_uri()).path)
 
 
-class ElementaryDriveExtension(GObject.GObject, Nemo.InfoProvider, Nemo.MenuProvider):
+class DriveExtension(GObject.GObject, Nemo.InfoProvider, Nemo.MenuProvider):
     def __init__(self):
         super().__init__()
         self.roots = []
@@ -207,12 +207,12 @@ class ElementaryDriveExtension(GObject.GObject, Nemo.InfoProvider, Nemo.MenuProv
         if not all(self.is_synced(p) for p in paths):
             return []
 
-        top = Nemo.MenuItem(name="ElementaryDrive::Menu", label="Drive", tip="", icon=BUS_NAME)
+        top = Nemo.MenuItem(name="Drive::Menu", label="Drive", tip="", icon=BUS_NAME)
         submenu = Nemo.Menu()
         top.set_submenu(submenu)
 
         def item(name, label, callback, sensitive=True):
-            entry = Nemo.MenuItem(name="ElementaryDrive::" + name, label=label, tip="", icon=None)
+            entry = Nemo.MenuItem(name="Drive::" + name, label=label, tip="", icon=None)
             entry.set_property("sensitive", sensitive)
             entry.connect("activate", lambda *_: callback())
             submenu.append_item(entry)
@@ -235,7 +235,7 @@ class ElementaryDriveExtension(GObject.GObject, Nemo.InfoProvider, Nemo.MenuProv
             ),
             single,
         )
-        submenu.append_item(Nemo.MenuItem.new_separator("ElementaryDrive::Sep1"))
+        submenu.append_item(Nemo.MenuItem.new_separator("Drive::Sep1"))
         item("Sync", "Sincronizza ora", lambda: self.call("SyncNow", None))
         item(
             "Exclude",
@@ -247,7 +247,7 @@ class ElementaryDriveExtension(GObject.GObject, Nemo.InfoProvider, Nemo.MenuProv
             ),
             inside,
         )
-        submenu.append_item(Nemo.MenuItem.new_separator("ElementaryDrive::Sep2"))
+        submenu.append_item(Nemo.MenuItem.new_separator("Drive::Sep2"))
         item(
             "Show",
             "Apri Drive",

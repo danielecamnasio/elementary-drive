@@ -24,7 +24,7 @@ jobs:
         run: ./packaging/build-app-deb.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: elementary-drive-deb
+          name: drive-deb
           path: dist/*.deb
 
   files-patch:
@@ -42,7 +42,7 @@ jobs:
         run: |
           git clone --depth 1 --branch 7.3.3 https://github.com/elementary/files.git /tmp/files
           cp files-integration/src/View/Sidebar/DriveListBox.vala /tmp/files/src/View/Sidebar/
-          cp -r files-integration/plugins/elementary-drive /tmp/files/plugins/
+          cp -r files-integration/plugins/drive /tmp/files/plugins/
           patch -d /tmp/files -p1 < files-integration/files-sidebar-drive.patch
           meson setup /tmp/files-build /tmp/files -Dwith-zeitgeist=disabled
           meson compile -C /tmp/files-build
@@ -60,6 +60,6 @@ jobs:
           diff -u flatpak/cargo-sources.json /tmp/cargo-sources.json
       - uses: flathub-infra/flatpak-github-actions/flatpak-builder@master
         with:
-          bundle: elementary-drive.flatpak
-          manifest-path: flatpak/io.github.danielecamnasio.ElementaryDrive.yml
+          bundle: drive.flatpak
+          manifest-path: flatpak/io.github.danielecamnasio.Drive.yml
           cache-key: flatpak-builder-${{ github.sha }}
