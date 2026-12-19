@@ -1,0 +1,91 @@
+app-id: io.github.danielecamnasio.Drive
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: drive
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # The synced folders can be anywhere in the home folder.
+  - --filesystem=home
+  # Files read by File and Nemo, the shared bookmarks and the autostart entry
+  # live in the real ~/.config, not in the sandbox.
+  - --filesystem=xdg-config/drive:create
+  - --filesystem=xdg-config/gtk-3.0:create
+  - --filesystem=xdg-config/autostart:create
+  # Nemo extension and emblems, copied to ~/.local/share at start.
+  - --filesystem=xdg-data/nemo-python:create
+  - --filesystem=xdg-data/icons:create
+  # Password of the account in the system keyring.
+  - --talk-name=org.freedesktop.secrets
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/vala
+  - /share/gir-1.0
+  - '*.a'
+modules:
+  - name: libgee
+    buildsystem: autotools
+    config-opts:
+      - --disable-introspection
+      - --disable-static
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/libgee.git
+        tag: 0.20.8
+
+  - name: libsass
+    buildsystem: meson
+    cleanup: ['*']
+    sources:
+      - type: git
+        url: https://github.com/lazka/libsass.git
+        branch: meson
+
+  - name: sassc
+    buildsystem: meson
+    cleanup: ['*']
+    sources:
+      - type: git
+        url: https://github.com/lazka/sassc.git
+        branch: meson
+
+  - name: granite
+    buildsystem: meson
+    config-opts:
+      - -Ddemo=false
+      - -Dintrospection=false
+    sources:
+      - type: git
+        url: https://github.com/elementary/granite.git
+        tag: 7.6.0
+
+  - name: drive
+    buildsystem: simple
+    build-options:
+      env:
+        CARGO_HOME: /run/build/drive/cargo
+    build-commands:
+      - cargo --offline build --release --locked
+      - install -Dm755 target/release/drive /app/bin/drive
+      - install -Dm644 data/io.github.danielecamnasio.Drive.desktop /app/share/applications/io.github.danielecamnasio.Drive.desktop
+      - install -Dm644 data/io.github.danielecamnasio.Drive.metainfo.xml /app/share/metainfo/io.github.danielecamnasio.Drive.metainfo.xml
+      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 data/icons/$s.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.danielecamnasio.Drive.png; done
+      - install -Dm644 -t /app/share/drive/mint-icons data/icons/mint/*.png
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - target
+          - build
+          - dist
+          - .flatpak-builder
+      - cargo-sources.json

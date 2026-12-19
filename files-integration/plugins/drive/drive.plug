@@ -1,0 +1,3 @@
+[Plugin]
+Name=Drive
+File=libfiles-drive.so

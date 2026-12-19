@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86cdf7"/><stop offset="1" stop-color="#4aa6e8"/></linearGradient>
+<clipPath id="right"><rect x="128" y="0" width="128" height="256"/></clipPath>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0b3a6e" flood-opacity="0.35"/></filter>
+</defs>
+<rect x="17" y="17" width="222" height="222" rx="46" fill="url(#bg)" stroke="#3a8fcf" stroke-width="2"/>
+<g fill="#ffffff" filter="url(#sh)"><rect x="50" y="122" width="156" height="66" rx="33"/>
+<circle cx="96" cy="128" r="34"/><circle cx="138" cy="110" r="42"/><circle cx="180" cy="136" r="28"/></g>
+<g fill="#ececec" clip-path="url(#right)"><rect x="50" y="122" width="156" height="66" rx="33"/>
+<circle cx="96" cy="128" r="34"/><circle cx="138" cy="110" r="42"/><circle cx="180" cy="136" r="28"/></g>
+<g fill="none" stroke="#3a8ad4" stroke-width="10" stroke-linecap="butt">
+<path d="M101.9,141.0 A27,27 0 0 1 148.7,130.6"/><path d="M154.1,155.0 A27,27 0 0 1 107.3,165.4"/></g>
+<g fill="#3a8ad4"><path d="M157.0,140.6 L157.9,122.9 L139.5,138.4Z"/><path d="M99.0,155.4 L98.1,173.1 L116.5,157.6Z"/></g>
+</svg>
