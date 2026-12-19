@@ -9,12 +9,12 @@ index 06efa20..a41a961 100644
 +    <key type="b" name="sidebar-cat-drive-expander">
 +      <default>true</default>
 +      <summary>Drive expander</summary>
-+      <description>Expand/Collapse the Drive section (Elementary Drive)</description>
++      <description>Expand/Collapse the Drive section (Drive)</description>
 +    </key>
 +    <key type="b" name="sidebar-show-network">
 +      <default>true</default>
 +      <summary>Show the Network section</summary>
-+      <description>Show the Network section and the Connect Server button in the sidebar (set by Elementary Drive)</description>
++      <description>Show the Network section and the Connect Server button in the sidebar (set by Drive)</description>
 +    </key>
      <key name="window-size" type="(ii)">
        <default>(1000, 680)</default>
@@ -52,9 +52,9 @@ index 189c27e..f884878 100644
              child = bookmark_listbox
          };
  
-+        /* Elementary Drive: folders synced with Nextcloud, as a tree. */
++        /* Drive: folders synced with Nextcloud, as a tree. */
 +        var drive_expander = new SidebarExpander ("Drive") {
-+            tooltip_text = _("Folders synced with Nextcloud by Elementary Drive")
++            tooltip_text = _("Folders synced with Nextcloud by Drive")
 +        };
 +
 +        var drive_spinner = new Gtk.Spinner () {
@@ -108,7 +108,7 @@ index 189c27e..f884878 100644
 +        drive_expander.no_show_all = true;
 +        drive_revealer.no_show_all = true;
 +
-+        /* Show the Drive section only when Elementary Drive is set up. */
++        /* Show the Drive section only when Drive is set up. */
 +        drive_listbox.bind_property ("available", drive_expander, "visible", SYNC_CREATE);
 +        drive_listbox.bind_property ("available", drive_revealer, "visible", SYNC_CREATE);
 +
@@ -117,7 +117,7 @@ index 189c27e..f884878 100644
 +        });
 +        update_drive_state (drive_listbox.state, drive_spinner, drive_problem, drive_paused);
 +
-+        /* Elementary Drive can hide the Network section (and "Connect Server…"). */
++        /* Drive can hide the Network section (and "Connect Server…"). */
 +        if (!Files.is_admin ()) {
 +            network_expander.no_show_all = true;
 +            network_revealer.no_show_all = true;
@@ -132,7 +132,7 @@ index 189c27e..f884878 100644
 +        spinner.visible = state == "syncing";
 +        spinner.active = state == "syncing";
 +        problem.visible = state == "error";
-+        problem.tooltip_text = _("Some files could not be synced. Open Elementary Drive for details.");
++        problem.tooltip_text = _("Some files could not be synced. Open Drive for details.");
 +        paused.visible = state == "paused";
      }
  

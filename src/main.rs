@@ -1,4 +1,4 @@
-//! Elementary Drive: a light Nextcloud client for elementary OS.
+//! Drive: a light Nextcloud client for elementary OS.
 #![allow(clippy::type_complexity, clippy::enum_variant_names)]
 
 mod app;

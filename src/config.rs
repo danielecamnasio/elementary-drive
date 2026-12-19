@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 pub const APP_ID: &str = "io.github.danielecamnasio.ElementaryDrive";
-pub const APP_NAME: &str = "Elementary Drive";
+pub const APP_NAME: &str = "Drive";
 /// Name of the per-folder file with exclusion patterns (one glob per line).
 pub const EXCLUDE_FILE: &str = ".sync-exclude.lst";
 

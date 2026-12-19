@@ -51,18 +51,18 @@ cat > "$STAGE/DEBIAN/control" <<CONTROL
 Package: elementary-drive
 Version: $VERSION
 Architecture: $ARCH
-Maintainer: Elementary Drive <noreply@github.com>
+Maintainer: Drive <noreply@github.com>
 Installed-Size: $SIZE
 Depends: $DEPENDS, gnome-keyring | org.freedesktop.secrets, $FM_DEPENDS
 Section: net
 Priority: optional
 Homepage: https://github.com/danielecamnasio/elementary-drive
 Description: Light Nextcloud client for elementary OS
- Elementary Drive keeps your folders in sync with Nextcloud in both
+ Drive keeps your folders in sync with Nextcloud in both
  directions. It follows the elementary OS look and integrates with the file
  manager: on elementary OS, with the optional "File with the Drive section"
  package, the synced folders appear as a tree in File's sidebar; on Linux
- Mint, with nemo-python, Nemo shows sync emblems and an Elementary Drive
+ Mint, with nemo-python, Nemo shows sync emblems and an Drive
  context menu. The synced folders are also added to the bookmarks.
 CONTROL
 

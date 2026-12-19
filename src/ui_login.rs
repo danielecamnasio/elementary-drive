@@ -51,7 +51,7 @@ impl LoginView {
         let icon = app_icon(128);
         icon.set_halign(gtk::Align::Center);
         form.append(&icon);
-        let title = label("Benvenuto in Elementary Drive", &["title-1"]);
+        let title = label("Benvenuto in Drive", &["title-1"]);
         title.set_halign(gtk::Align::Center);
         title.set_justify(gtk::Justification::Center);
         form.append(&title);
@@ -160,7 +160,7 @@ impl LoginView {
         ds.set_justify(gtk::Justification::Center);
         ds.set_halign(gtk::Align::Center);
         done.append(&ds);
-        let autostart = gtk::CheckButton::with_label("Avvia Elementary Drive all'accesso");
+        let autostart = gtk::CheckButton::with_label("Avvia Drive all'accesso");
         autostart.set_active(true);
         autostart.set_halign(gtk::Align::Center);
         done.append(&autostart);
@@ -186,7 +186,7 @@ impl LoginView {
         widget.add_css_class("ed-welcome");
         widget.append(&stack);
         stack.set_vexpand(true);
-        let foot = small_dim("Elementary Drive non salva la tua password: l'accesso resta nel portachiavi di sistema.");
+        let foot = small_dim("Drive non salva la tua password: l'accesso resta nel portachiavi di sistema.");
         foot.set_halign(gtk::Align::Center);
         foot.set_margin_bottom(16);
         foot.set_margin_top(8);

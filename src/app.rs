@@ -1098,7 +1098,7 @@ fn build_ui(gtk_app: &gtk::Application) -> Ui {
     section.append(Some("Preferenze"), Some("app.preferences"));
     menu.append_section(None, &section);
     let section = gio::Menu::new();
-    section.append(Some("Informazioni su Elementary Drive"), Some("app.about"));
+    section.append(Some("Informazioni su Drive"), Some("app.about"));
     section.append(Some("Esci"), Some("app.quit"));
     menu.append_section(None, &section);
     let menu_button = gtk::MenuButton::builder()
@@ -1444,7 +1444,7 @@ fn show_about(parent: &gtk::ApplicationWindow) {
         .license_type(gtk::License::Gpl30)
         .website("https://github.com/danielecamnasio/elementary-drive")
         .authors([
-            "Gli autori di Elementary Drive",
+            "Gli autori di Drive",
             "Basato su Celeste di Hunter Wittenborn",
         ])
         .build();

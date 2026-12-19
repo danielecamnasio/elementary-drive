@@ -3,6 +3,6 @@
 # starts, so ask the person to restart it (nothing else to do for File).
 set -e
 if [ "$1" = "configure" ] && command -v nemo >/dev/null 2>&1; then
-    echo "Elementary Drive: per vedere emblemi e menu in Nemo, chiudi e riapri Nemo (nemo -q)."
+    echo "Drive: per vedere emblemi e menu in Nemo, chiudi e riapri Nemo (nemo -q)."
 fi
 exit 0

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Go back to the stock File of elementary OS, removing the Drive section.
-# Elementary Drive keeps working; only the tree in File's sidebar goes away.
+# Drive keeps working; only the tree in File's sidebar goes away.
 set -euo pipefail
 
 PKGS=$(dpkg-query -W -f='${Package} ${Version}\n' 2>/dev/null | awk '$2 ~ /\+drive[0-9]+$/ {print $1}')

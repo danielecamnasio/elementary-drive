@@ -1,6 +1,6 @@
 <p align="center"><img src="data/icons/128.png" width="96" alt=""></p>
 
-# Elementary Drive
+# Drive
 
 Un client Nextcloud leggero per **elementary OS 8**, **Linux Mint 22** e le
 altre distribuzioni basate su Ubuntu 24.04 / Debian. Tiene sincronizzate le tue cartelle con
@@ -23,7 +23,7 @@ Nextcloud in entrambe le direzioni, con la grafica di elementary OS
 | Cartelle sincronizzate nei segnalibri | facoltativo (Preferenze) | sì, attivo di default |
 | Sezione **Drive** ad albero nella barra laterale | con il pacchetto facoltativo qui sotto | no |
 | Emblemi di stato sui file | con il pacchetto facoltativo | sì, con `nemo-python` |
-| Menu contestuale **Elementary Drive** | con il pacchetto facoltativo | sì, con `nemo-python` |
+| Menu contestuale **Drive** | con il pacchetto facoltativo | sì, con `nemo-python` |
 | Interruttore **Mostra Rete** | con il pacchetto facoltativo | no |
 
 Su Linux Mint il .deb installa tutto insieme: l'estensione per Nemo e, come
@@ -45,14 +45,14 @@ Ci sono **due pacchetti separati**:
 | Pacchetto | Cosa fa | Obbligatorio |
 |---|---|---|
 | `elementary-drive` | L'app di sincronizzazione. Non tocca File. | Sì |
-| *File con la sezione Drive* (`io.elementary.files` con versione `…+drive1`) | File di elementary OS, stessa versione di quello installato, con la sezione **Drive** ad albero nella barra laterale, gli emblemi di stato sui file, il menu contestuale **Elementary Drive** (Copia link di condivisione, Apri su Nextcloud, Sincronizza ora, Escludi dalla sincronizzazione) e l'interruttore **Mostra Rete** nelle Preferenze di Elementary Drive. | No |
+| *File con la sezione Drive* (`io.elementary.files` con versione `…+drive1`) | File di elementary OS, stessa versione di quello installato, con la sezione **Drive** ad albero nella barra laterale, gli emblemi di stato sui file, il menu contestuale **Drive** (Copia link di condivisione, Apri su Nextcloud, Sincronizza ora, Escludi dalla sincronizzazione) e l'interruttore **Mostra Rete** nelle Preferenze di Drive. | No |
 
-Il plugin di File non avvia mai l'app: se Elementary Drive è chiusa, File
+Il plugin di File non avvia mai l'app: se Drive è chiusa, File
 funziona come sempre e la sezione Drive mostra solo le cartelle locali.
 
 Quando elementary OS aggiorna File, il pacchetto modificato viene sostituito
 da quello originale: la sezione Drive sparisce, la sincronizzazione continua e
-le Preferenze di Elementary Drive lo segnalano. Per riaverla basta rieseguire
+le Preferenze di Drive lo segnalano. Per riaverla basta rieseguire
 lo script del pacchetto di File.
 
 ## Installazione
@@ -113,7 +113,7 @@ io.elementary.files -q              # riapri File
 ```
 
 Reinstalla dai repository la versione originale di File (con
-`apt-get install --allow-downgrades`). Elementary Drive continua a funzionare.
+`apt-get install --allow-downgrades`). Drive continua a funzionare.
 
 ## Sviluppo
 
@@ -134,7 +134,7 @@ cargo test
 
 ## Licenza e crediti
 
-GPL-3.0-or-later. Elementary Drive è nato come fork di
+GPL-3.0-or-later. Drive è nato come fork di
 [Celeste](https://github.com/hwittenborn/celeste) di Hunter Wittenborn ed è
 stato riscritto da zero per Nextcloud ed elementary OS. La parte per File è
 derivata da [elementary/files](https://github.com/elementary/files) (GPL-2.0+).

@@ -1,12 +1,12 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 The Elementary Drive authors
+ * SPDX-FileCopyrightText: 2026 The Drive authors
  *
- * Elementary Drive plugin for File:
+ * Drive plugin for File:
  *  - emblems that show the sync state of files inside synced folders;
- *  - an "Elementary Drive" submenu in the context menu.
+ *  - an "Drive" submenu in the context menu.
  *
- * Everything is asked to the Elementary Drive app over D-Bus, without ever
+ * Everything is asked to the Drive app over D-Bus, without ever
  * starting it: when the app is not running there are no emblems and the
  * menu only offers to open it.
  */
@@ -55,7 +55,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
                 }
             });
         } catch (Error e) {
-            debug ("Elementary Drive plugin: %s", e.message);
+            debug ("Drive plugin: %s", e.message);
         }
 
         Bus.watch_name (BusType.SESSION, BUS_NAME, BusNameWatcherFlags.NONE, on_appeared, on_vanished);
@@ -70,7 +70,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
                     service = Bus.get_proxy.end (res);
                     requery_all ();
                 } catch (Error e) {
-                    warning ("Elementary Drive plugin: %s", e.message);
+                    warning ("Drive plugin: %s", e.message);
                 }
             }
         );
@@ -221,7 +221,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
                 set_state (copy[i], batch.lookup (copy[i]), result[i]);
             }
         } catch (Error e) {
-            debug ("Elementary Drive plugin: %s", e.message);
+            debug ("Drive plugin: %s", e.message);
         }
     }
 
@@ -280,7 +280,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
         var submenu = new Gtk.Menu ();
 
         if (!app_running) {
-            var open = new Gtk.MenuItem.with_label ("Apri Elementary Drive");
+            var open = new Gtk.MenuItem.with_label ("Apri Drive");
             open.activate.connect (launch_app);
             submenu.append (open);
         } else {
@@ -313,7 +313,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
                     try {
                         service.sync_now.end (res);
                     } catch (Error e) {
-                        debug ("Elementary Drive plugin: %s", e.message);
+                        debug ("Drive plugin: %s", e.message);
                     }
                 });
             });
@@ -334,7 +334,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
 
             submenu.append (new Gtk.SeparatorMenuItem ());
 
-            var show = new Gtk.MenuItem.with_label ("Apri Elementary Drive");
+            var show = new Gtk.MenuItem.with_label ("Apri Drive");
             show.activate.connect (() => {
                 service.show_window.begin ((obj, res) => {
                     try {
@@ -348,7 +348,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
         }
 
         var separator = new Gtk.SeparatorMenuItem ();
-        var item = new Gtk.MenuItem.with_label ("Elementary Drive") {
+        var item = new Gtk.MenuItem.with_label ("Drive") {
             submenu = submenu
         };
 
@@ -383,7 +383,7 @@ public class Files.Plugins.ElementaryDrive : Files.Plugins.Base {
                 info.launch (null, null);
             }
         } catch (Error e) {
-            warning ("Elementary Drive plugin: %s", e.message);
+            warning ("Drive plugin: %s", e.message);
         }
     }
 

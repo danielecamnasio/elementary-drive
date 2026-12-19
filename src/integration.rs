@@ -3,10 +3,10 @@
 //!
 //! * `sidebar.ini` tells File's "Drive" sidebar section which folders to show
 //!   as a tree and whether a sync is running (File watches the file).
-//! * A small D-Bus interface lets File's Elementary Drive plugin ask for the
+//! * A small D-Bus interface lets File's Drive plugin ask for the
 //!   status of files (emblems) and run the actions of its context menu.
 //! * A switch decides whether File shows its "Network" section (only in the
-//!   File build that ships with Elementary Drive).
+//!   File build that ships with Drive).
 
 use crate::config::{self, Config};
 use crate::sync::SharedStatus;
@@ -175,7 +175,7 @@ pub fn write_sidebar(config: &Config, state: SidebarState) {
 const FILES_SCHEMA: &str = "io.elementary.files.preferences";
 pub const KEY_SHOW_NETWORK: &str = "sidebar-show-network";
 
-/// File's settings, only when the File build from Elementary Drive is
+/// File's settings, only when the File build from Drive is
 /// installed (the stock one has no such keys).
 pub fn files_settings() -> Option<gio::Settings> {
     let source = gio::SettingsSchemaSource::default()?;

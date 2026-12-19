@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-2.0+
- * SPDX-FileCopyrightText: 2026 The Elementary Drive authors
+ * SPDX-FileCopyrightText: 2026 The Drive authors
  *
- * The "Drive" section of the sidebar: the folders that Elementary Drive keeps
+ * The "Drive" section of the sidebar: the folders that Drive keeps
  * in sync with Nextcloud, shown as a tree that expands like in a file chooser.
  *
- * Elementary Drive describes what to show in ~/.config/elementary-drive/sidebar.ini:
+ * Drive describes what to show in ~/.config/elementary-drive/sidebar.ini:
  *
  *   [Drive]
  *   Roots=/home/me/Drive;
@@ -22,7 +22,7 @@ public class Sidebar.DriveListBox : Gtk.Box {
 
     public Files.SidebarInterface sidebar { get; construct; }
 
-    /* True when Elementary Drive is set up and has at least one folder. */
+    /* True when Drive is set up and has at least one folder. */
     public bool available { get; private set; default = false; }
     /* "idle", "syncing", "error" or "paused"; "idle" when the app is not running. */
     public string state { get; private set; default = "idle"; }
@@ -55,7 +55,7 @@ public class Sidebar.DriveListBox : Gtk.Box {
 
         var config_file = config_path ();
         try {
-            /* Watch the directory: Elementary Drive replaces the file atomically. */
+            /* Watch the directory: Drive replaces the file atomically. */
             config_monitor = config_file.get_parent ().monitor_directory (FileMonitorFlags.WATCH_MOVES, null);
             config_monitor.changed.connect ((file, other, event) => {
                 if (file.get_basename () == "sidebar.ini" ||
@@ -64,7 +64,7 @@ public class Sidebar.DriveListBox : Gtk.Box {
                 }
             });
         } catch (Error e) {
-            debug ("Elementary Drive: cannot watch %s: %s", config_file.get_path (), e.message);
+            debug ("Drive: cannot watch %s: %s", config_file.get_path (), e.message);
         }
 
         Bus.watch_name (BusType.SESSION, APP_BUS_NAME, BusNameWatcherFlags.NONE,
@@ -124,7 +124,7 @@ public class Sidebar.DriveListBox : Gtk.Box {
                 new_names += i < n.length && n[i] != "" ? n[i] : Path.get_basename (r[i]);
             }
         } catch (Error e) {
-            /* No file: Elementary Drive is not set up. */
+            /* No file: Drive is not set up. */
         }
 
         update_state ();
@@ -267,7 +267,7 @@ public class Sidebar.DriveTreeRow : Gtk.ListBoxRow {
         try {
             arrow_provider.load_from_data (CSS);
         } catch (Error e) {
-            warning ("Elementary Drive: %s", e.message);
+            warning ("Drive: %s", e.message);
         }
     }
 
@@ -404,7 +404,7 @@ public class Sidebar.DriveTreeRow : Gtk.ListBoxRow {
                 }
             });
         } catch (Error e) {
-            debug ("Elementary Drive: cannot watch %s: %s", location.get_path (), e.message);
+            debug ("Drive: cannot watch %s: %s", location.get_path (), e.message);
         }
     }
 
@@ -459,7 +459,7 @@ public class Sidebar.DriveTreeRow : Gtk.ListBoxRow {
                     }
 
                     var name = info.get_name ();
-                    /* Temporary files of Elementary Drive. */
+                    /* Temporary files of Drive. */
                     if (name.has_prefix (".~ed-")) {
                         continue;
                     }
@@ -475,7 +475,7 @@ public class Sidebar.DriveTreeRow : Gtk.ListBoxRow {
                 }
             }
         } catch (Error e) {
-            debug ("Elementary Drive: cannot list %s: %s", dir.get_uri (), e.message);
+            debug ("Drive: cannot list %s: %s", dir.get_uri (), e.message);
         }
 
         names.sort ((a, b) => {

@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 The Elementary Drive authors
+# SPDX-FileCopyrightText: 2026 The Drive authors
 #
-# Elementary Drive extension for Nemo (Linux Mint), loaded by nemo-python:
+# Drive extension for Nemo (Linux Mint), loaded by nemo-python:
 #  - emblems that show the sync state of files inside synced folders;
-#  - an "Elementary Drive" submenu in the context menu.
+#  - an "Drive" submenu in the context menu.
 #
-# Everything is asked to the Elementary Drive app over D-Bus, without ever
+# Everything is asked to the Drive app over D-Bus, without ever
 # starting it: when the app is not running there are no emblems and the menu
 # only offers to open it.
 
@@ -139,7 +139,7 @@ class ElementaryDriveExtension(GObject.GObject, Nemo.InfoProvider, Nemo.MenuProv
         if callback:
             callback(value, error)
         elif error:
-            print("Elementary Drive:", method, error)
+            print("Drive:", method, error)
 
     # ------------------------------------------------------------- emblems
 
@@ -207,7 +207,7 @@ class ElementaryDriveExtension(GObject.GObject, Nemo.InfoProvider, Nemo.MenuProv
         if not all(self.is_synced(p) for p in paths):
             return []
 
-        top = Nemo.MenuItem(name="ElementaryDrive::Menu", label="Elementary Drive", tip="", icon=BUS_NAME)
+        top = Nemo.MenuItem(name="ElementaryDrive::Menu", label="Drive", tip="", icon=BUS_NAME)
         submenu = Nemo.Menu()
         top.set_submenu(submenu)
 
@@ -218,7 +218,7 @@ class ElementaryDriveExtension(GObject.GObject, Nemo.InfoProvider, Nemo.MenuProv
             submenu.append_item(entry)
 
         if not self.app_running:
-            item("Open", "Apri Elementary Drive", self.launch_app)
+            item("Open", "Apri Drive", self.launch_app)
             return [top]
 
         single = len(paths) == 1
@@ -250,7 +250,7 @@ class ElementaryDriveExtension(GObject.GObject, Nemo.InfoProvider, Nemo.MenuProv
         submenu.append_item(Nemo.MenuItem.new_separator("ElementaryDrive::Sep2"))
         item(
             "Show",
-            "Apri Elementary Drive",
+            "Apri Drive",
             lambda: self.call("ShowWindow", None, lambda v, e: e and self.launch_app()),
         )
         return [top]

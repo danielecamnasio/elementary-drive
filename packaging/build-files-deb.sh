@@ -2,12 +2,12 @@
 # Build "File with the Drive section": the File app (io.elementary.files) of
 # THIS system, same version, plus
 #   - the "Drive" sidebar section with the tree of synced folders;
-#   - the "sidebar-show-network" setting (Elementary Drive → Preferences);
-#   - the Elementary Drive plugin (emblems + context menu).
+#   - the "sidebar-show-network" setting (Drive → Preferences);
+#   - the Drive plugin (emblems + context menu).
 #
 # The packages keep the names of the ones installed, with "+drive1" added to
 # the version, so they replace them cleanly. An elementary OS update of File
-# replaces them back with the stock File: Elementary Drive keeps syncing and
+# replaces them back with the stock File: Drive keeps syncing and
 # its Preferences say that the Drive section is gone. Run this script again
 # after such an update to get it back. To go back to the stock File by hand:
 #   ./packaging/restore-stock-files.sh
@@ -45,7 +45,7 @@ cd "$WORK/src"
 cp "$ROOT/files-integration/src/View/Sidebar/DriveListBox.vala" src/View/Sidebar/
 cp -r "$ROOT/files-integration/plugins/elementary-drive" plugins/
 if ! patch -p1 --forward < "$ROOT/files-integration/files-sidebar-drive.patch"; then
-    echo "La modifica non si applica a File $UPSTREAM: serve aggiornare Elementary Drive." >&2
+    echo "La modifica non si applica a File $UPSTREAM: serve aggiornare Drive." >&2
     exit 1
 fi
 
@@ -91,9 +91,9 @@ for pkg in $APP_PKG $LIB_PKG; do
     {
         echo "Version: $version"
         echo "Installed-Size: $(du -sk "$dir" | cut -f1)"
-        echo "Description: File with the Drive section (Elementary Drive)"
+        echo "Description: File with the Drive section (Drive)"
         echo " The File app of elementary OS with the \"Drive\" sidebar section,"
-        echo " the setting to hide the Network section and the Elementary Drive plugin."
+        echo " the setting to hide the Network section and the Drive plugin."
     } >> "$dir/DEBIAN/control"
     # Same maintainer scripts as the stock package (schemas, desktop database).
     for script in postinst postrm; do

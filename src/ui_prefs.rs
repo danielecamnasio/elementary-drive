@@ -151,7 +151,7 @@ pub fn show(app: &Rc<App>) {
     } else if fm == crate::desktop::FileManager::Nemo {
         list.append(&note(
             None,
-            "Gli emblemi e il menu “Elementary Drive” in Nemo richiedono il pacchetto nemo-python (sudo apt install nemo-python). Dopo averlo installato, riavvia Nemo con nemo -q.",
+            "Gli emblemi e il menu “Drive” in Nemo richiedono il pacchetto nemo-python (sudo apt install nemo-python). Dopo averlo installato, riavvia Nemo con nemo -q.",
         ));
     }
     content.append(&list);

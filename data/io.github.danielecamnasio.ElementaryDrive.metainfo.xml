@@ -3,11 +3,11 @@
   <id>io.github.danielecamnasio.ElementaryDrive</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <name>Elementary Drive</name>
+  <name>Drive</name>
   <summary>Sincronizza le tue cartelle con Nextcloud</summary>
   <description>
     <p>
-      Elementary Drive è un client Nextcloud leggero pensato per elementary OS.
+      Drive è un client Nextcloud leggero per elementary OS e Linux Mint.
       Tiene allineate in entrambe le direzioni le cartelle che scegli e si
       integra con File: i file mostrano lo stato della sincronizzazione e il
       menu contestuale permette di condividerli o aprirli su Nextcloud.
