@@ -79,6 +79,7 @@ modules:
       - install -Dm644 data/io.github.danielecamnasio.Drive.desktop /app/share/applications/io.github.danielecamnasio.Drive.desktop
       - install -Dm644 data/io.github.danielecamnasio.Drive.metainfo.xml /app/share/metainfo/io.github.danielecamnasio.Drive.metainfo.xml
       - for s in 16 24 32 48 64 128 256 512; do install -Dm644 data/icons/$s.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.danielecamnasio.Drive.png; done
+      - install -Dm644 -t /app/share/drive/mint-icons data/icons/mint/*.png
     sources:
       - type: dir
         path: ..

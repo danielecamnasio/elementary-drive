@@ -2,6 +2,10 @@
 # Tell running Nemo windows about the new extension: it is loaded when Nemo
 # starts, so ask the person to restart it (nothing else to do for File).
 set -e
+# Mint-Y ships an icon cache: refresh it so the Mint icon is found.
+if [ -f /usr/share/icons/Mint-Y/index.theme ] && command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -q -f /usr/share/icons/Mint-Y || true
+fi
 if [ "$1" = "configure" ] && command -v nemo >/dev/null 2>&1; then
     echo "Drive: per vedere emblemi e menu in Nemo, chiudi e riapri Nemo (nemo -q)."
 fi

@@ -275,6 +275,40 @@ pub fn install_user_integration() {
     for (name, svg) in EMBLEMS {
         write_if_changed(&data.join("icons/hicolor/scalable/emblems").join(name), svg);
     }
+    install_mint_icons(Path::new(MINT_ICONS_DIR), &data.join("icons/Mint-Y/apps"));
+}
+
+/// Where the Flatpak keeps the Mint-Y style icons (one PNG per size, named
+/// like `48.png` or `48@2x.png`, matching the Mint-Y folder names).
+const MINT_ICONS_DIR: &str = "/app/share/drive/mint-icons";
+
+/// Copy the Mint-Y style app icon into `<apps>/<size>/<APP_ID>.png`. Mint's
+/// own icon themes all inherit Mint-Y, so Linux Mint picks it up, and other
+/// themes never look in that folder.
+fn install_mint_icons(from: &Path, apps: &Path) {
+    let Ok(entries) = std::fs::read_dir(from) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let (Some(size), Some("png")) = (
+            path.file_stem().and_then(|s| s.to_str()),
+            path.extension().and_then(|s| s.to_str()),
+        ) else {
+            continue;
+        };
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
+        let target = apps.join(size).join(format!("{}.png", config::APP_ID));
+        if std::fs::read(&target).ok().as_deref() == Some(bytes.as_slice()) {
+            continue;
+        }
+        if let Some(dir) = target.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(&target, bytes);
+    }
 }
 
 // ------------------------------------------------------------- autostart
@@ -320,6 +354,23 @@ mod tests {
 
     fn set(items: &[&str]) -> BTreeSet<String> {
         items.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn mint_icons_go_in_size_folders() {
+        let root = std::env::temp_dir().join(format!("drive-mint-test-{}", std::process::id()));
+        let from = root.join("from");
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::write(from.join("48.png"), b"a").unwrap();
+        std::fs::write(from.join("48@2x.png"), b"b").unwrap();
+        std::fs::write(from.join("README"), b"x").unwrap();
+        let apps = root.join("apps");
+        install_mint_icons(&from, &apps);
+        let name = format!("{}.png", config::APP_ID);
+        assert_eq!(std::fs::read(apps.join("48").join(&name)).unwrap(), b"a");
+        assert_eq!(std::fs::read(apps.join("48@2x").join(&name)).unwrap(), b"b");
+        assert_eq!(std::fs::read_dir(&apps).unwrap().count(), 2);
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]

@@ -21,6 +21,13 @@ for size in 16 24 32 48 64 128 256 512; do
     install -Dm644 "data/icons/$size.png" \
         "$STAGE/usr/share/icons/hicolor/${size}x${size}/apps/$APP_ID.png"
 done
+# Linux Mint: a Mint-Y style icon (rounded light-blue square). It goes in
+# the Mint-Y theme, which every Mint-Y-* variant inherits, so Mint shows it
+# and every other icon theme keeps the hicolor icon above.
+for png in data/icons/mint/*.png; do
+    name=$(basename "$png" .png)
+    install -Dm644 "$png" "$STAGE/usr/share/icons/Mint-Y/apps/$name/$APP_ID.png"
+done
 # Emblems used by the File plugin (synced, syncing, error, paused).
 for svg in data/emblems/*.svg; do
     install -Dm644 "$svg" "$STAGE/usr/share/icons/hicolor/scalable/emblems/$(basename "$svg")"
@@ -69,6 +76,7 @@ Description: Light Nextcloud client for elementary OS and Linux Mint
 CONTROL
 
 install -m755 packaging/postinst "$STAGE/DEBIAN/postinst"
+install -m755 packaging/postrm "$STAGE/DEBIAN/postrm"
 
 mkdir -p "$OUT"
 dpkg-deb --root-owner-group --build "$STAGE" "$OUT/drive_${VERSION}_${ARCH}.deb"

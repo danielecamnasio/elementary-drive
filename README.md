@@ -38,6 +38,10 @@ e tema Mint-Y, chiaro o scuro come il resto del sistema. Su elementary OS e
 altrove ha l'aspetto di elementary. Per forzarne uno:
 `DRIVE_LOOK=xapp` oppure `DRIVE_LOOK=elementary`.
 
+Anche l'icona cambia: con i temi di icone Mint-Y (quelli di Linux Mint) è un
+quadrato smussato azzurro in stile Mint, con gli altri temi è la nuvola
+originale. Il sorgente è `data/icons/mint/drive-mint.svg`.
+
 ### File su elementary OS
 
 Ci sono **due pacchetti separati**:
