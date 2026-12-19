@@ -40,6 +40,11 @@ Architecture: any
 CONTROL
 DEPENDS=$(cd build/deb/shlibs && dpkg-shlibdeps -O "../../../$STAGE/usr/bin/elementary-drive" 2>/dev/null | sed 's/^shlibs:Depends=//')
 
+# On Linux Mint this pulls in nemo-python, so the Nemo extension works right
+# away; on elementary OS (File) and GNOME (Files) it is already satisfied.
+# Linux Mint does not install Recommends by default, hence Depends.
+FM_DEPENDS="nemo-python | io.elementary.files | pantheon-files | nautilus"
+
 SIZE=$(du -sk "$STAGE" | cut -f1)
 mkdir -p "$STAGE/DEBIAN"
 cat > "$STAGE/DEBIAN/control" <<CONTROL
@@ -48,8 +53,7 @@ Version: $VERSION
 Architecture: $ARCH
 Maintainer: Elementary Drive <noreply@github.com>
 Installed-Size: $SIZE
-Depends: $DEPENDS, gnome-keyring | org.freedesktop.secrets
-Suggests: nemo-python
+Depends: $DEPENDS, gnome-keyring | org.freedesktop.secrets, $FM_DEPENDS
 Section: net
 Priority: optional
 Homepage: https://github.com/danielecamnasio/elementary-drive
@@ -61,6 +65,8 @@ Description: Light Nextcloud client for elementary OS
  Mint, with nemo-python, Nemo shows sync emblems and an Elementary Drive
  context menu. The synced folders are also added to the bookmarks.
 CONTROL
+
+install -m755 packaging/postinst "$STAGE/DEBIAN/postinst"
 
 mkdir -p "$OUT"
 dpkg-deb --root-owner-group --build "$STAGE" "$OUT/elementary-drive_${VERSION}_${ARCH}.deb"

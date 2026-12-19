@@ -26,9 +26,17 @@ Nextcloud in entrambe le direzioni, con la grafica di elementary OS
 | Menu contestuale **Elementary Drive** | con il pacchetto facoltativo | sì, con `nemo-python` |
 | Interruttore **Mostra Rete** | con il pacchetto facoltativo | no |
 
-Su Linux Mint basta installare `nemo-python` (`sudo apt install nemo-python`)
-e riavviare Nemo (`nemo -q`): l'estensione arriva con Elementary Drive e non
-modifica Nemo.
+Su Linux Mint il .deb installa tutto insieme: l'estensione per Nemo e, come
+dipendenza, `nemo-python`. Dopo l'installazione basta riavviare Nemo
+(`nemo -q`). Nemo non viene modificato.
+
+### Aspetto
+
+Su Linux Mint (Cinnamon) l'app ha l'aspetto delle XApp di Mint: barra del
+titolo normale, barra dei menu (File, Modifica, Aiuto), barra degli strumenti
+e tema Mint-Y, chiaro o scuro come il resto del sistema. Su elementary OS e
+altrove ha l'aspetto di elementary. Per forzarne uno:
+`ELEMENTARY_DRIVE_LOOK=xapp` oppure `ELEMENTARY_DRIVE_LOOK=elementary`.
 
 ### File su elementary OS
 

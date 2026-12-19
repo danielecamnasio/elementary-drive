@@ -77,3 +77,8 @@
 label.success, image.success { color: #3a9104; }
 label.error, image.error { color: #c6262e; }
 label.accent { color: @theme_selected_bg_color; }
+
+/* Linux Mint (XApp look): toolbar under the menu bar. */
+.ed-toolbar {
+    padding: 4px 6px;
+}

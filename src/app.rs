@@ -348,11 +348,23 @@ impl App {
             self.ui.account_name.set_label(&acc.display_name);
             self.ui.account_address.set_label(&acc.address());
         }
-        self.ui.pause_button.set_icon_name(if cfg.paused {
+        let pause_icon = if cfg.paused {
             "media-playback-start-symbolic"
         } else {
             "media-playback-pause-symbolic"
-        });
+        };
+        if crate::desktop::xapp_look() {
+            self.ui.pause_button.set_child(Some(&labelled_icon(
+                pause_icon,
+                if cfg.paused {
+                    "Riprendi"
+                } else {
+                    "Metti in pausa"
+                },
+            )));
+        } else {
+            self.ui.pause_button.set_icon_name(pause_icon);
+        }
         self.ui.pause_button.set_tooltip_text(Some(if cfg.paused {
             "Riprendi la sincronizzazione"
         } else {
@@ -1100,10 +1112,56 @@ fn build_ui(gtk_app: &gtk::Application) -> Ui {
     pause_button.add_css_class("flat");
     let sync_button = icon_button("view-refresh-symbolic", "Sincronizza ora (F5)");
     sync_button.add_css_class("flat");
-    header.pack_end(&menu_button);
-    header.pack_end(&pause_button);
-    header.pack_end(&sync_button);
-    window.set_titlebar(Some(&header));
+    // On Linux Mint the app looks like an XApp: normal title bar from the
+    // window manager, a menu bar and a toolbar. Elsewhere, elementary style.
+    let xapp = crate::desktop::xapp_look();
+    let top = vbox(0);
+    if xapp {
+        window.add_css_class("ed-xapp");
+        let menubar = gio::Menu::new();
+        let file = gio::Menu::new();
+        let section = gio::Menu::new();
+        section.append(Some("Aggiungi cartella…"), Some("app.add-folder"));
+        section.append(Some("Sincronizza ora"), Some("app.sync-now"));
+        file.append_section(None, &section);
+        let section = gio::Menu::new();
+        section.append(Some("Apri Nextcloud nel browser"), Some("app.open-web"));
+        section.append(Some("Scollega account…"), Some("app.sign-out"));
+        file.append_section(None, &section);
+        let section = gio::Menu::new();
+        section.append(Some("Chiudi finestra"), Some("window.close"));
+        section.append(Some("Esci"), Some("app.quit"));
+        file.append_section(None, &section);
+        menubar.append_submenu(Some("_File"), &file);
+        let edit = gio::Menu::new();
+        edit.append(Some("Preferenze"), Some("app.preferences"));
+        menubar.append_submenu(Some("_Modifica"), &edit);
+        let help = gio::Menu::new();
+        help.append(Some("Informazioni"), Some("app.about"));
+        menubar.append_submenu(Some("_Aiuto"), &help);
+        top.append(&gtk::PopoverMenuBar::from_model(Some(&menubar)));
+
+        let toolbar = hbox(4);
+        toolbar.add_css_class("toolbar");
+        toolbar.add_css_class("ed-toolbar");
+        sync_button.set_child(Some(&labelled_icon(
+            "view-refresh-symbolic",
+            "Sincronizza ora",
+        )));
+        pause_button.set_child(Some(&labelled_icon(
+            "media-playback-pause-symbolic",
+            "Metti in pausa",
+        )));
+        toolbar.append(&sync_button);
+        toolbar.append(&pause_button);
+        top.append(&toolbar);
+        top.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    } else {
+        header.pack_end(&menu_button);
+        header.pack_end(&pause_button);
+        header.pack_end(&sync_button);
+        window.set_titlebar(Some(&header));
+    }
 
     // ---- sidebar
     let sidebar = vbox(4);
@@ -1325,18 +1383,21 @@ fn build_ui(gtk_app: &gtk::Application) -> Ui {
         .build();
     root.add_named(&login.widget, Some("welcome"));
     root.add_named(&paned, Some("main"));
-    window.set_child(Some(&root));
+    root.set_vexpand(true);
+    top.append(&root);
+    window.set_child(Some(&top));
 
     // The header actions make no sense before login.
     pause_button.set_visible(false);
     sync_button.set_visible(false);
     menu_button.set_visible(false);
-    root.connect_visible_child_name_notify(glib::clone!(
+    root.connect_visible_child_notify(glib::clone!(
         #[weak]
         pause_button,
         #[weak]
         sync_button,
-        #[weak]
+        // Strong: with the XApp look the menu button is not in the window.
+        #[strong]
         menu_button,
         move |root| {
             let main = root.visible_child_name().as_deref() == Some("main");
@@ -1388,4 +1449,14 @@ fn show_about(parent: &gtk::ApplicationWindow) {
         ])
         .build();
     about.present();
+}
+
+/// Icon and text for the XApp toolbar buttons.
+fn labelled_icon(icon: &str, text: &str) -> gtk::Box {
+    let b = hbox(6);
+    b.append(&gtk::Image::from_icon_name(icon));
+    let l = gtk::Label::new(Some(text));
+    l.set_widget_name("label");
+    b.append(&l);
+    b
 }

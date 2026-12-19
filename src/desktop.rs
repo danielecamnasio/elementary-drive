@@ -83,6 +83,17 @@ impl FileManager {
     }
 }
 
+/// Whether the app should look like a Linux Mint XApp (title bar from the
+/// window manager, menu bar, toolbar, Mint theme) instead of an elementary
+/// app. ELEMENTARY_DRIVE_LOOK=xapp|elementary forces one.
+pub fn xapp_look() -> bool {
+    match std::env::var("ELEMENTARY_DRIVE_LOOK").as_deref() {
+        Ok("xapp") => true,
+        Ok("elementary") => false,
+        _ => FileManager::detect() == FileManager::Nemo,
+    }
+}
+
 // ------------------------------------------------------------ bookmarks
 
 /// Bookmarks we added ourselves, so that we never touch the person's own.
